@@ -5,7 +5,7 @@ use super::net_wire::{self, Address, Interface, Mac};
 pub const LOCAL_PORTS: [u16; 2] = [42001, 42002];
 pub const PEER_PORT: u16 = 43000;
 
-pub fn peer(v6: bool) -> Address {
+pub const fn peer(v6: bool) -> Address {
     if v6 {
         Address::V6([0x20, 1, 0x0d, 0xb8, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2])
     } else {

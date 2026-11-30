@@ -17,6 +17,19 @@ mod udp_ipc;
 mod udp_session;
 #[cfg(ethernet_udp)]
 mod udp_actor;
+#[cfg(ethernet_tcp)]
+use udp_ipc as socket_ipc;
+#[cfg(ethernet_tcp)]
+#[path="../../abi/tcp.rs"]
+mod tcp_ipc;
+#[cfg(ethernet_tcp)]
+mod tcp_wire;
+#[cfg(ethernet_tcp)]
+mod tcp_stream;
+#[cfg(ethernet_tcp)]
+mod tcp_session;
+#[cfg(ethernet_tcp)]
+mod tcp_actor;
 #[cfg(ethernet_socle)]
 mod net_stack;
 #[cfg(ethernet_socle)]
@@ -504,7 +517,9 @@ extern "C" fn run() -> ! {
             generations: [1; 8],
             groupes: false,
         };
-        #[cfg(ethernet_udp)]
+        #[cfg(ethernet_tcp)]
+        { client.ouvrir()?; client.tcp_service() }
+        #[cfg(all(ethernet_udp,not(ethernet_tcp)))]
         { client.ouvrir()?; client.udp_service() }
         #[cfg(all(ethernet_socle,not(ethernet_udp)))]
         { client.ouvrir()?; client.dual_stack() }

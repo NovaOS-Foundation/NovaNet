@@ -16,16 +16,21 @@ def require(test, label):
         raise ValueError(label)
 
 
-def frames(path):
+def timed_frames(path):
     with gzip.open(path, "rb") as pcap:
         header = struct.unpack("<IHHIIII", pcap.read(24))
         require(header[:3] == (0xa1b2c3d4, 2, 4) and header[-1] == 1, "PCAP Ethernet")
         while raw := pcap.read(16):
-            _, usec, stored, actual = struct.unpack("<4I", raw)
+            sec, usec, stored, actual = struct.unpack("<4I", raw)
             require(usec < 1_000_000 and stored == actual and 14 <= actual <= 1514, "record PCAP")
             frame = pcap.read(stored)
             require(len(frame) == stored, "capture tronquée")
-            yield frame
+            yield sec * 1_000_000 + usec, frame
+
+
+def frames(path):
+    for _, frame in timed_frames(path):
+        yield frame
 
 
 def checksum_valid(data):
