@@ -23,6 +23,8 @@ fn transport(remote: Address, mac: Mac, local: u16, peer: u16, tcp: bool) -> boo
         && lab::mac_for(remote) == Some(mac)
 }
 pub fn tx(frame: &[u8]) -> bool {
+    #[cfg(any(ethernet_auto,feature="net-auto-lab"))]
+    if super::auto_link::decode(frame,true).is_some(){return true}
     lab::ALIASES.iter().any(|v| {
         let i = lab::interface(*v);
         if let Some(f) = net_wire::decode(&i, frame, Direction::Tx) {

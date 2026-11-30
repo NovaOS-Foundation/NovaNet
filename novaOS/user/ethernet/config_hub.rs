@@ -226,6 +226,7 @@ impl Hub {
         lanes: &[Lane<N>],
         tag: u64,
         frame: &[u8],
+        dynamic: bool,
     ) -> Option<c::Frame> {
         if tag >> 56 != 0x4e || !self.control[i].ticket(tag) {
             return None;
@@ -249,6 +250,8 @@ impl Hub {
                         r
                     })
             }
+        } else if dynamic && q.op == c::Op::Commit && q.valid_request() {
+            Err(DENIED)
         } else if q.op == c::Op::Commit
             && self.rights[i] & c::CONFIGURE != 0
             && (lanes.iter().any(|l| l.has_socket()) || self.udp.iter().any(|s| s.has_socket()))
@@ -262,6 +265,38 @@ impl Hub {
             error.generation = self.table.generation();
             error
         }))
+    }
+    #[cfg(ethernet_auto)]
+    pub fn retire_stale<const N: usize>(
+        &mut self,
+        old: &Config<ROUTES>,
+        lanes: &mut [Lane<N>],
+        automatic: &mut super::auto_service::Service,
+        now: u64,
+    ) {
+        for (i, lane) in lanes.iter_mut().enumerate() {
+            let stale = [self.udp_keys[i], self.tcp_keys[i]]
+                .into_iter()
+                .flatten()
+                .any(|binding| {
+                    let v6 = matches!(binding.local, Address::V6(_));
+                    let interface = self.table.current.interface;
+                    let local = if v6 {
+                        Address::V6(interface.v6)
+                    } else {
+                        Address::V4(interface.v4)
+                    };
+                    binding.local != local
+                        || peers(v6)
+                            .iter()
+                            .any(|peer| old.next_hop(*peer) != self.table.current.next_hop(*peer))
+                });
+            if stale {
+                lane.revoke(now);
+                self.disconnect(i, now);
+                automatic.disconnect(i);
+            }
+        }
     }
     pub fn udp_input(&mut self, packet: &udp_wire::Datagram) -> bool {
         let Some(i) = self.udp_keys.iter().position(|k| {

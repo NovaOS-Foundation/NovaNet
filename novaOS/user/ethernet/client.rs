@@ -547,3 +547,16 @@ extern "C" fn run() -> ! {
     });
     exit(res.err().unwrap_or(0))
 }
+
+#[cfg(ethernet_auto)]
+#[path="auto_link.rs"]
+mod auto_link;
+#[cfg(ethernet_auto)]
+mod dns;
+#[cfg(ethernet_auto)]
+mod dhcp;
+#[cfg(ethernet_auto)]
+mod auto_service;
+#[cfg(ethernet_auto)]
+#[path="../../abi/net_auto.rs"]
+mod auto_ipc;

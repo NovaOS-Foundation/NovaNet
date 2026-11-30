@@ -30,6 +30,8 @@ pub fn mac_for(a: Address) -> Option<Mac> {
     }
 }
 pub fn link_rx(frame: &[u8]) -> bool {
+    #[cfg(ethernet_auto)]
+    if super::auto_link::decode(frame,false).is_some(){return true}
     ALIASES
         .iter()
         .any(|last| net_wire::link_rx(&interface(*last), frame))

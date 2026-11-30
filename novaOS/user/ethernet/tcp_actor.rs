@@ -76,6 +76,11 @@ impl Client {
         let sessions = core::mem::size_of_val(&lanes);
         #[cfg(ethernet_config)]
         let sessions = sessions + core::mem::size_of_val(&hub);
+        #[cfg(ethernet_auto)]
+        let mut automatic =
+            auto_service::Service::new([cfg(84) as u16, cfg(85) as u16], last, isn)?;
+        #[cfg(ethernet_auto)]
+        let sessions = sessions + core::mem::size_of_val(&automatic);
         mark(73, sessions as u64);
         while !lanes.iter().all(|l| l.departed) {
             let now = value(call(CLOCK_UTC, 0, 0, 0))?;
@@ -83,6 +88,24 @@ impl Client {
                 return Err(REFUSED);
             }
             last = now;
+            #[cfg(ethernet_auto)]
+            {
+                for (i, lane) in lanes.iter().enumerate() {
+                    if lane.departed {
+                        automatic.disconnect(i);
+                    }
+                }
+                let before = hub.table.generation();
+                let old_config = hub.table.current;
+                automatic.tick(now, &mut hub, isn, |path, data| {
+                    let n = path.encode(data, &mut out).ok_or(DENIED)?;
+                    self.publier_reseau(&mut ticket, &out[..n])
+                })?;
+                if before != hub.table.generation() {
+                    hub.retire_stale(&old_config, &mut lanes, &mut automatic, now);
+                    require(net.reconfigure(hub.table.current.interface))?;
+                }
+            }
             let mut work = false;
             for i in 0..lanes.len() {
                 let l = &mut lanes[i];
@@ -102,12 +125,34 @@ impl Client {
                         && r.kind == 1
                     {
                         let bytes = &r.payload[..r.len as usize];
+                        #[cfg(ethernet_auto)]
+                        if bytes.starts_with(auto_ipc::MAGIC) {
+                            work = true;
+                            ipc += 1;
+                            if automatic
+                                .dispatch(i, r.tag, bytes, now, &mut hub, isn)
+                                .is_err()
+                            {
+                                automatic.disconnect(i);
+                                l.revoke(now);
+                                hub.disconnect(i, now);
+                            }
+                            continue;
+                        }
                         if bytes.starts_with(config_ipc::MAGIC) {
                             work = true;
                             ipc += 1;
                             let old = hub.table.generation();
-                            if let Some(reply) = hub.configure(i, &lanes, r.tag, bytes) {
+                            #[cfg(ethernet_auto)]
+                            let dynamic = automatic.manages();
+                            #[cfg(not(ethernet_auto))]
+                            let dynamic = false;
+                            if let Some(reply) = hub.configure(i, &lanes, r.tag, bytes, dynamic) {
+                                #[cfg(ethernet_auto)]
+                                let reply = automatic.interface_origin(reply);
                                 if old != hub.table.generation() {
+                                    #[cfg(ethernet_auto)]
+                                    automatic.invalidate()?;
                                     require(net.reconfigure(hub.table.current.interface))?;
                                 }
                                 if runtime::send_frame(
@@ -120,6 +165,8 @@ impl Client {
                                 .is_err()
                                     || (reply.op == config_ipc::Op::Close && reply.status == 0)
                                 {
+                                    #[cfg(ethernet_auto)]
+                                    automatic.disconnect(i);
                                     lanes[i].revoke(now);
                                     hub.disconnect(i, now);
                                 }
@@ -217,6 +264,8 @@ impl Client {
                 }
                 #[cfg(ethernet_config)]
                 if l.departed {
+                    #[cfg(ethernet_auto)]
+                    automatic.disconnect(i);
                     hub.disconnect(i, now);
                     continue;
                 }
@@ -288,6 +337,19 @@ impl Client {
             lot.recevoir(&self.c, entries, self.groupes, false)?;
             for (i, _) in entries.chunks_exact(12).enumerate() {
                 let f = lot.trame(i);
+                #[cfg(ethernet_auto)]
+                if let Some((path, data)) = auto_link::decode(f, false) {
+                    let before = hub.table.generation();
+                    let old_config = hub.table.current;
+                    if !automatic.receive(path, data, now, &mut hub, isn)? {
+                        invalid += 1;
+                    }
+                    if before != hub.table.generation() {
+                        hub.retire_stale(&old_config, &mut lanes, &mut automatic, now);
+                        require(net.reconfigure(hub.table.current.interface))?;
+                    }
+                    continue;
+                }
                 #[cfg(ethernet_config)]
                 if let Some(d) = udp_wire::decode_via(
                     &hub.table.current.interface,

@@ -564,3 +564,7 @@ fn start() -> Result<()> {
 extern "C" fn run() -> ! {
     exit(start().err().unwrap_or(0))
 }
+
+#[cfg(ethernet_auto)]
+#[path="auto_link.rs"]
+mod auto_link;
