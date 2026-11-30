@@ -8,6 +8,15 @@ mod ipv4;
 mod echo;
 #[cfg(ethernet_socle)]
 mod net_wire;
+#[cfg(ethernet_udp)]
+mod udp_wire;
+#[cfg(ethernet_udp)]
+#[path="../../abi/udp.rs"]
+mod udp_ipc;
+#[cfg(ethernet_udp)]
+mod udp_session;
+#[cfg(ethernet_udp)]
+mod udp_actor;
 #[cfg(ethernet_socle)]
 mod net_stack;
 #[cfg(ethernet_socle)]
@@ -495,7 +504,9 @@ extern "C" fn run() -> ! {
             generations: [1; 8],
             groupes: false,
         };
-        #[cfg(ethernet_socle)]
+        #[cfg(ethernet_udp)]
+        { client.ouvrir()?; client.udp_service() }
+        #[cfg(all(ethernet_socle,not(ethernet_udp)))]
         { client.ouvrir()?; client.dual_stack() }
         #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
         { client.ouvrir()?; client.echo_service() }

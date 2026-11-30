@@ -108,6 +108,24 @@ pub fn datagram(frame: &[u8], src_ip: [u8; 4], dst_ip: [u8; 4]) -> Option<(u8, &
     Some((ip[9], &ip[IPV4..len]))
 }
 
+/// Fills a fixed IPv4 header and returns its exact transport payload (no Ethernet padding).
+pub(super) fn header(ip:&mut [u8],src_ip:[u8;4],dst_ip:[u8;4],ident:u16,protocol:u8)->Option<&mut [u8]> {
+    let len=ip.len();
+    if !(IPV4..=MTU).contains(&len){return None;}
+    ip[..IPV4].fill(0);
+    ip[0] = 0x45;
+    ip[2..4].copy_from_slice(&(len as u16).to_be_bytes());
+    ip[4..6].copy_from_slice(&ident.to_be_bytes());
+    ip[6] = 0x40;
+    ip[8] = 64;
+    ip[9] = protocol;
+    ip[12..16].copy_from_slice(&src_ip);
+    ip[16..20].copy_from_slice(&dst_ip);
+    let check = checksum(&ip[..IPV4]);
+    ip[10..12].copy_from_slice(&check.to_be_bytes());
+    Some(&mut ip[IPV4..])
+}
+
 pub fn encode(msg: &Message<'_>, out: &mut [u8]) -> Option<usize> {
     encode_between(msg, out, LOCAL_MAC, PEER_MAC, LOCAL_IP, PEER_IP)
 }
@@ -130,18 +148,7 @@ pub fn encode_between(
     frame[..6].copy_from_slice(&dst);
     frame[6..12].copy_from_slice(&src);
     frame[12..14].copy_from_slice(&[8, 0]);
-    let ip = &mut frame[ETHER..ETHER + len];
-    ip[0] = 0x45;
-    ip[2..4].copy_from_slice(&(len as u16).to_be_bytes());
-    ip[4..6].copy_from_slice(&msg.seq.to_be_bytes());
-    ip[6] = 0x40;
-    ip[8] = 64;
-    ip[9] = 1;
-    ip[12..16].copy_from_slice(&src_ip);
-    ip[16..20].copy_from_slice(&dst_ip);
-    let check = checksum(&ip[..IPV4]);
-    ip[10..12].copy_from_slice(&check.to_be_bytes());
-    let icmp = &mut ip[IPV4..];
+    let icmp = header(&mut frame[ETHER..ETHER+len],src_ip,dst_ip,msg.seq,1)?;
     icmp[0] = if msg.kind == Kind::Request { 8 } else { 0 };
     icmp[4..6].copy_from_slice(&msg.id.to_be_bytes());
     icmp[6..8].copy_from_slice(&msg.seq.to_be_bytes());

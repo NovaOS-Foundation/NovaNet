@@ -21,7 +21,7 @@ fn time() -> Result<u64> {
 }
 
 impl Client {
-    fn publier_reseau(&mut self, ticket: &mut u64, trame: &[u8]) -> Result<()> {
+    pub(super) fn publier_reseau(&mut self, ticket: &mut u64, trame: &[u8]) -> Result<()> {
         *ticket = ticket.checked_add(1).ok_or(LIMIT)?;
         mark(58, 1);
         let ack = self.soumettre_trame(*ticket, trame)?;

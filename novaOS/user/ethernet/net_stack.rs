@@ -92,6 +92,10 @@ impl<'a, 'p> Stack<'a, 'p> {
             _ => None,
         })
     }
+    pub fn resolving(&mut self, now: u64) -> bool { self.tick(now) && self.slots.iter().any(|s|matches!(s,Slot::Pending(..))) }
+    pub fn verified_neighbor(&mut self, addr: Address, mac: Mac, now: u64) -> bool {
+        self.tick(now) && self.binding(addr).is_some_and(|(m, _)| m == mac)
+    }
     pub fn close(&mut self) {
         self.slots.fill(Slot::Empty);
         self.requests.fill(None);

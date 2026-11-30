@@ -95,7 +95,7 @@ pub struct Frame<'a> {
     pub packet: Packet<'a>,
 }
 
-fn eth(out: &mut [u8], len: usize, src: Mac, dst: Mac, ty: u16) -> Option<&mut [u8]> {
+pub(super) fn eth(out: &mut [u8], len: usize, src: Mac, dst: Mac, ty: u16) -> Option<&mut [u8]> {
     let f = out.get_mut(..len.max(60))?;
     f.fill(0);
     f[..6].copy_from_slice(&dst);
@@ -201,16 +201,9 @@ pub fn decode<'a>(cfg: &Interface, f: &'a [u8], dir: Direction) -> Option<Frame<
             packet: Packet::Echo(ipv4::decode_between(f, src, dst, sip, dip)?),
         });
     }
-    if ty != 0x86dd || f.len() < 62 || f[14] >> 4 != 6 || f[20] != 58 || f[21] == 0 {
-        return None;
-    }
-    let len = usize::from(u16::from_be_bytes(slice(f, 18)));
-    if len < 8 || f.len() != 54 + len {
-        return None;
-    }
-    let sip = slice(f, 22);
-    let dip = slice(f, 38);
-    let body = &f[54..];
+    let (sip,dip,58,body)=datagram6(f)? else {return None};
+    if body.len()<8 {return None;}
+    let len=body.len();
     if body[1] != 0 || checksum6(sip, dip, body) != 0 {
         return None;
     }
@@ -271,11 +264,18 @@ pub fn decode<'a>(cfg: &Interface, f: &'a [u8], dir: Direction) -> Option<Frame<
     })
 }
 
-fn header6(f: &mut [u8], s: V6, d: V6, hop: u8) {
+/// Enveloppe IPv6 directe du profil MTU 1500. Les extensions sont refusées par le transport.
+pub(super) fn datagram6(f:&[u8])->Option<(V6,V6,u8,&[u8])> {
+    if !(60..=1514).contains(&f.len()) || f[12..14]!=[0x86,0xdd] || f[14]>>4!=6 || f[21]==0 {return None;}
+    let n=usize::from(u16::from_be_bytes(slice(f,18)));
+    if f.len()!=54+n{return None;}
+    Some((slice(f,22),slice(f,38),f[20],&f[54..]))
+}
+pub(super) fn header6(f: &mut [u8], s: V6, d: V6, hop: u8, protocol:u8) {
     f[14] = 0x60;
     let len = (f.len() - 54) as u16;
     f[18..20].copy_from_slice(&len.to_be_bytes());
-    f[20] = 58;
+    f[20] = protocol;
     f[21] = hop;
     f[22..38].copy_from_slice(&s);
     f[38..54].copy_from_slice(&d);
@@ -308,7 +308,7 @@ pub fn neighbor(
         Address::V6(peer) => {
             let (dip, dst) = answer.map_or_else(|| solicited(peer), |m| (peer, m));
             let f = eth(out, 86, cfg.mac, dst, 0x86dd)?;
-            header6(f, cfg.v6, dip, 255);
+            header6(f, cfg.v6, dip, 255, 58);
             f[54] = if answer.is_some() { 136 } else { 135 };
             f[58] = if answer.is_some() { 0x60 } else { 0 };
             f[62..78].copy_from_slice(&if answer.is_some() { cfg.v6 } else { peer });
@@ -337,7 +337,7 @@ pub fn echo(
                 return None;
             }
             let f = eth(out, 62 + msg.data.len(), cfg.mac, mac, 0x86dd)?;
-            header6(f, cfg.v6, ip, 64);
+            header6(f, cfg.v6, ip, 64, 58);
             f[54] = if msg.kind == Kind::Request { 128 } else { 129 };
             f[58..60].copy_from_slice(&msg.id.to_be_bytes());
             f[60..62].copy_from_slice(&msg.seq.to_be_bytes());

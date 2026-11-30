@@ -14,6 +14,8 @@ pub use ethernet::wire;
 mod ipv4;
 #[cfg(ethernet_socle)]
 mod net_wire;
+#[cfg(ethernet_udp)]
+mod udp_wire;
 mod backend;
 mod canal;
 use canal::*;
@@ -298,7 +300,13 @@ impl Service {
                 permis = (0..usize::from(h.count)).all(|i| {
                     let f = lot.trame(i);
                     #[cfg(ethernet_socle)]
-                    { net_wire::decode(&net_wire::LAB,f,ipv4::Direction::Tx).is_some() }
+                    {
+                        #[cfg(ethernet_udp)]
+                        let udp = udp_wire::decode(&net_wire::LAB, f, ipv4::Direction::Tx).is_some();
+                        #[cfg(not(ethernet_udp))]
+                        let udp = false;
+                        udp || net_wire::decode(&net_wire::LAB,f,ipv4::Direction::Tx).is_some()
+                    }
                     #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
                     { ipv4::decode(f, ipv4::Direction::Tx).is_some() }
                     #[cfg(not(ethernet_ipv4))]
