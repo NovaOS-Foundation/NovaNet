@@ -2,6 +2,10 @@
 #![no_std]
 #![no_main]
 mod canal;
+#[cfg(ethernet_ipv4)]
+mod ipv4;
+#[cfg(ethernet_ipv4)]
+mod echo;
 #[cfg(ethernet_3b_incidents)]
 mod incidents;
 #[allow(dead_code)]
@@ -297,7 +301,7 @@ impl Client {
         require(self.ctrl(wire::CLOSE, 0, &[])?.len == 32)?;
         self.c.envoyer(EVENT, &self.corr.to_le_bytes())
     }
-    fn exercer(&mut self) -> Result<()> {
+    fn ouvrir(&mut self) -> Result<()> {
         let annonce = self.c.recevoir(CATALOGUE)?;
         let desc = &annonce.payload[..annonce.len as usize];
         require(
@@ -348,6 +352,11 @@ impl Client {
         let stale = self.ctrl(wire::LINK, 0, &[])?;
         require(stale.payload[6] == 3)?;
         self.epoch ^= 1 << 40;
+        Ok(())
+    }
+    #[cfg(not(ethernet_ipv4))]
+    fn exercer(&mut self) -> Result<()> {
+        self.ouvrir()?;
         if cfg(11) == 7 {
             self.tx(1, 1, 0, None)?;
             require(self.recu(wire::TX, 1)?.payload[32] == 1)?;
@@ -465,14 +474,17 @@ impl Client {
 #[unsafe(no_mangle)]
 extern "C" fn run() -> ! {
     let res = Canal::new(cfg(1), cfg(2), cfg(1)).and_then(|c| {
-        Client {
+        let mut client = Client {
             c,
             epoch: cfg(6),
             corr: 100000,
             generations: [1; 8],
             groupes: false,
-        }
-        .exercer()
+        };
+        #[cfg(ethernet_ipv4)]
+        { client.ouvrir()?; client.echo_service() }
+        #[cfg(not(ethernet_ipv4))]
+        { client.exercer() }
     });
     exit(res.err().unwrap_or(0))
 }

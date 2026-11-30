@@ -9,6 +9,9 @@ mod ethernet;
 #[path = "../storage/runtime.rs"]
 mod runtime;
 pub use ethernet::wire;
+#[cfg(ethernet_ipv4)]
+#[allow(dead_code)]
+mod ipv4;
 mod backend;
 mod canal;
 use canal::*;
@@ -292,7 +295,10 @@ impl Service {
                 lot.recevoir(&self.client, body, self.groupes, true)?;
                 permis = (0..usize::from(h.count)).all(|i| {
                     let f = lot.trame(i);
-                    f[..6] == PAIR && f[6..12] == STATION && f[12..14] == [0x88, 0xb5]
+                    #[cfg(ethernet_ipv4)]
+                    { ipv4::decode(f, ipv4::Direction::Tx).is_some() }
+                    #[cfg(not(ethernet_ipv4))]
+                    { f[..6] == PAIR && f[6..12] == STATION && f[12..14] == [0x88, 0xb5] }
                 });
             }
             let slots: [&[u8]; 8] = core::array::from_fn(|i| {
@@ -320,6 +326,15 @@ impl Service {
             let actualiser = h.op == wire::QUERY && self.ns == 0 && !self.perdu;
             if actualiser && self.completions().is_err() {
                 self.perdre_pilote()?;
+            }
+            #[cfg(ethernet_ipv4)]
+            if h.op == wire::CLOSE && self.ouverts && !self.perdu {
+                let port = eth(self.api.port())?;
+                let free = eth(port.credits(self.peer))?;
+                let (_, stats) = eth(port.observe(self.peer))?;
+                for (i, count) in [free as u64, stats.rx, stats.returned, stats.complete].into_iter().enumerate() {
+                    mark(69 + i, count);
+                }
             }
             let result = if permis {
                 self.api.exchange(
@@ -396,7 +411,7 @@ impl Service {
                 mark(59, u64::from(out[40] == 0));
             }
             let suppress =
-                matches!(cfg(16), 1 | 2) && h.op == wire::TX && h.request == 2 && self.dernier < 2;
+                !cfg!(ethernet_ipv4) && matches!(cfg(16), 1 | 2) && h.op == wire::TX && h.request == 2 && self.dernier < 2;
             if !suppress && !(h.op == wire::RX && self.groupes) {
                 self.client.envoyer(CONTROL, &out[..n])?;
             }
