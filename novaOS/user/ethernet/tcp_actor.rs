@@ -48,10 +48,23 @@ impl Client {
                 i as u16,
                 tcp_session::Grant {
                     routes: &routes[i],
-                    rights: w::TX | w::RX,
+                    rights: {
+                        #[cfg(ethernet_config)]
+                        {
+                            let mask = cfg(84 + i) as u16;
+                            u16::from(mask & config_ipc::LISTEN != 0) * w::RX
+                                | u16::from(mask & config_ipc::TRANSMIT != 0) * w::TX
+                        }
+                        #[cfg(not(ethernet_config))]
+                        {
+                            w::TX | w::RX
+                        }
+                    },
                 },
             )
         });
+        #[cfg(ethernet_config)]
+        let mut hub = config_hub::Hub::new([cfg(84) as u16, cfg(85) as u16])?;
         let mut out = [0; FRAME];
         let mut ticket = 0;
         let mut ipc = 0;
@@ -60,7 +73,10 @@ impl Client {
         let mut prefetched = None;
         let mut next_lane = 0;
         let mut last = value(call(CLOCK_UTC, 0, 0, 0))?;
-        mark(73, core::mem::size_of_val(&lanes) as u64);
+        let sessions = core::mem::size_of_val(&lanes);
+        #[cfg(ethernet_config)]
+        let sessions = sessions + core::mem::size_of_val(&hub);
+        mark(73, sessions as u64);
         while !lanes.iter().all(|l| l.departed) {
             let now = value(call(CLOCK_UTC, 0, 0, 0))?;
             if now < last {
@@ -68,7 +84,8 @@ impl Client {
             }
             last = now;
             let mut work = false;
-            for (i, l) in lanes.iter_mut().enumerate() {
+            for i in 0..lanes.len() {
+                let l = &mut lanes[i];
                 if l.departed {
                     continue;
                 }
@@ -78,12 +95,101 @@ impl Client {
                 } else {
                     receive_for(cfg(80 + 2 * i), 0)
                 };
+                #[cfg(ethernet_config)]
+                {
+                    hub.reap(i, l, now);
+                    if let Ok(ref r) = incoming
+                        && r.kind == 1
+                    {
+                        let bytes = &r.payload[..r.len as usize];
+                        if bytes.starts_with(config_ipc::MAGIC) {
+                            work = true;
+                            ipc += 1;
+                            let old = hub.table.generation();
+                            if let Some(reply) = hub.configure(i, &lanes, r.tag, bytes) {
+                                if old != hub.table.generation() {
+                                    require(net.reconfigure(hub.table.current.interface))?;
+                                }
+                                if runtime::send_frame(
+                                    cfg(81 + 2 * i),
+                                    r.tag,
+                                    &reply.encode(),
+                                    0,
+                                    false,
+                                )
+                                .is_err()
+                                    || (reply.op == config_ipc::Op::Close && reply.status == 0)
+                                {
+                                    lanes[i].revoke(now);
+                                    hub.disconnect(i, now);
+                                }
+                            }
+                            continue;
+                        }
+                        if bytes.starts_with(b"UD") {
+                            work = true;
+                            ipc += 1;
+                            if self
+                                .config_datagram(
+                                    &mut hub,
+                                    &mut net,
+                                    i,
+                                    Some((r.tag, bytes)),
+                                    now,
+                                    &mut ticket,
+                                    &mut out,
+                                )
+                                .is_err()
+                            {
+                                l.revoke(now);
+                                hub.disconnect(i, now);
+                            }
+                            continue;
+                        }
+                    }
+                    if hub.udp[i].waiter.is_some() {
+                        if self
+                            .config_datagram(
+                                &mut hub,
+                                &mut net,
+                                i,
+                                None,
+                                now,
+                                &mut ticket,
+                                &mut out,
+                            )
+                            .is_err()
+                        {
+                            l.revoke(now);
+                            hub.disconnect(i, now);
+                        }
+                    }
+                }
                 let reply = match incoming {
                     Ok(r) if r.kind == 1 && l.ticket(r.tag) => {
                         work = true;
                         ipc += 1;
                         let result =
                             match w::Message::decode_for(&r.payload[..r.len as usize], w::MAGIC) {
+                                #[cfg(ethernet_config)]
+                                Some(m) if m.op == w::BIND => Some(
+                                    hub.tcp_bind(i, l, &m, now, &mut isn).unwrap_or_else(|e| {
+                                        let mut r = w::Message::new(m.op, m.handle);
+                                        r.status = e as u8;
+                                        r
+                                    }),
+                                ),
+                                #[cfg(ethernet_config)]
+                                Some(m)
+                                    if m.op == w::CONNECT
+                                        && m.endpoint.is_some_and(|e| {
+                                            hub.resolution(udp_session::address(e.ip)).is_none()
+                                        }) =>
+                                {
+                                    let mut r = w::Message::new(m.op, m.handle);
+                                    r.status = DENIED as u8;
+                                    Some(r)
+                                }
                                 Some(m) => l.dispatch(&m, now, &mut isn),
                                 None => {
                                     let mut m = w::Message::new(0, 0);
@@ -109,22 +215,45 @@ impl Client {
                         l.revoke(now)
                     }
                 }
+                #[cfg(ethernet_config)]
+                if l.departed {
+                    hub.disconnect(i, now);
+                    continue;
+                }
                 let Some(addr) = l.peer() else { continue };
+                #[cfg(not(ethernet_config))]
+                let expected_mac = ipv4::PEER_MAC;
+                #[cfg(ethernet_config)]
+                let Some((addr, expected_mac)) = hub.resolution(addr) else {
+                    l.stream.observe_link(now, false);
+                    continue;
+                };
                 let resolution = net.resolve(addr, now, &mut out);
                 l.stream.observe_link(
                     now,
-                    matches!(resolution, Action::Neighbor(mac, _) if mac == ipv4::PEER_MAC),
+                    matches!(resolution, Action::Neighbor(mac, _) if mac == expected_mac),
                 );
                 match resolution {
                     Action::Send(n) => {
                         work = true;
                         self.publier_reseau(&mut ticket, &out[..n])?
                     }
-                    Action::Neighbor(mac, _) if mac == ipv4::PEER_MAC => {
+                    Action::Neighbor(mac, _) if mac == expected_mac => {
                         if let Some(r) = l.route
                             && let Some(s) = l.stream.poll(now)
                         {
                             work = true;
+                            #[cfg(ethernet_config)]
+                            let n = tcp_wire::encode_via(
+                                &hub.table.current.interface,
+                                r,
+                                mac,
+                                s,
+                                &mut out,
+                                |r, m| hub.resolution(r.remote) == Some((addr, m)),
+                            )
+                            .ok_or(REFUSED)?;
+                            #[cfg(not(ethernet_config))]
                             let n = tcp_wire::encode(&LAB, r, mac, s, &mut out).ok_or(REFUSED)?;
                             self.publier_reseau(&mut ticket, &out[..n])?;
                         }
@@ -159,21 +288,76 @@ impl Client {
             lot.recevoir(&self.c, entries, self.groupes, false)?;
             for (i, _) in entries.chunks_exact(12).enumerate() {
                 let f = lot.trame(i);
-                if let Some((r, mac, s)) = tcp_wire::decode(&LAB, f, ipv4::Direction::Rx) {
-                    if mac == ipv4::PEER_MAC
-                        && tcp_wire::lab_route(r)
-                        && net.verified_neighbor(r.remote, mac, now)
+                #[cfg(ethernet_config)]
+                if let Some(d) = udp_wire::decode_via(
+                    &hub.table.current.interface,
+                    f,
+                    ipv4::Direction::Rx,
+                    |a, m, _, r| {
+                        r == udp_wire::PEER_PORT
+                            && hub.resolution(a).is_some_and(|(_, mac)| mac == m)
+                    },
+                ) {
+                    if hub
+                        .resolution(d.remote)
+                        .is_none_or(|(hop, m)| !net.verified_neighbor(hop, m, now))
+                        || !hub.udp_input(&d)
                     {
-                        if let Some(index) =
-                            tcp_wire::LAB_PORTS.iter().position(|p| *p == r.local_port)
-                        {
+                        invalid += 1;
+                    }
+                    continue;
+                }
+                #[cfg(ethernet_config)]
+                let decoded = tcp_wire::decode_via(
+                    &hub.table.current.interface,
+                    f,
+                    ipv4::Direction::Rx,
+                    |r, m| hub.resolution(r.remote).is_some_and(|(_, mac)| mac == m),
+                );
+                #[cfg(not(ethernet_config))]
+                let decoded = tcp_wire::decode(&LAB, f, ipv4::Direction::Rx);
+                if let Some((r, mac, s)) = decoded {
+                    #[cfg(ethernet_config)]
+                    let (allowed, owner) = (
+                        hub.resolution(r.remote)
+                            .is_some_and(|(hop, m)| net.verified_neighbor(hop, m, now)),
+                        hub.tcp_owner(r),
+                    );
+                    #[cfg(not(ethernet_config))]
+                    let (allowed, owner) = (
+                        mac == ipv4::PEER_MAC
+                            && tcp_wire::lab_route(r)
+                            && net.verified_neighbor(r.remote, mac, now),
+                        tcp_wire::LAB_PORTS.iter().position(|p| *p == r.local_port),
+                    );
+                    #[cfg(ethernet_config)]
+                    if !allowed
+                        && owner.is_some_and(|i| lanes[i].listening())
+                        && s.flags == tcp_wire::SYN
+                        && let Some((hop, expected)) = hub.resolution(r.remote)
+                        && expected == mac
+                        && let Action::Send(n) = net.resolve(hop, now, &mut out)
+                    {
+                        self.publier_reseau(&mut ticket, &out[..n])?;
+                    }
+                    if allowed {
+                        if let Some(index) = owner {
                             lanes[index].input(r, s, now, &mut isn);
                             inbound += 1;
+                        } else {
+                            invalid += 1;
                         }
                     } else {
                         invalid += 1
                     }
                 } else {
+                    #[cfg(ethernet_config)]
+                    if !net_wire::decode(&hub.table.current.interface, f, ipv4::Direction::Rx)
+                        .is_some_and(|frame| config_link::mac_for(frame.remote) == Some(frame.mac))
+                    {
+                        invalid += 1;
+                        continue;
+                    }
                     match net.receive(f, now, &mut out) {
                         Action::Answer(n) | Action::Send(n) => {
                             self.publier_reseau(&mut ticket, &out[..n])?

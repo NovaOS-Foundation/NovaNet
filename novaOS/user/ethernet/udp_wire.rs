@@ -41,7 +41,15 @@ pub struct Datagram<'a> {
     pub bytes: &'a [u8],
 }
 
+fn historical(cfg: &Interface, remote: Address, mac: Mac, local_port: u16, remote_port: u16) -> bool {
+    cfg.on_link(remote) && remote == peer(matches!(remote, Address::V6(_))) &&
+        mac == ipv4::PEER_MAC && LOCAL_PORTS.contains(&local_port) && remote_port == PEER_PORT
+}
 pub fn decode<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction) -> Option<Datagram<'a>> {
+    decode_via(cfg,frame,direction,|a,m,l,r| historical(cfg,a,m,l,r))
+}
+pub fn decode_via<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction,
+    permitted: impl FnOnce(Address,Mac,u16,u16)->bool) -> Option<Datagram<'a>> {
     if !(60..=1514).contains(&frame.len()) {
         return None;
     }
@@ -51,7 +59,8 @@ pub fn decode<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction) -> Opt
     } else {
         (&frame[..6], &frame[6..12])
     };
-    if local_mac != cfg.mac || mac != ipv4::PEER_MAC || !cfg.links.contains(&ipv4::PEER_MAC) {
+    let mac:Mac=mac.try_into().ok()?;
+    if local_mac != cfg.mac || !cfg.links.contains(&mac) {
         return None;
     }
     let (source, target, body) = match &frame[12..14] {
@@ -82,7 +91,7 @@ pub fn decode<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction) -> Opt
     } else {
         Address::V4(cfg.v4)
     };
-    if local != expected || remote != peer(ipv6) || !cfg.on_link(remote) || body.len() < 8 {
+    if local != expected || body.len() < 8 {
         return None;
     }
     let word = |n: usize| u16::from_be_bytes([body[n], body[n + 1]]);
@@ -91,8 +100,7 @@ pub fn decode<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction) -> Opt
     } else {
         (word(2), word(0))
     };
-    if !LOCAL_PORTS.contains(&local_port)
-        || remote_port != PEER_PORT
+    if local_port == 0 || remote_port == 0 || !permitted(remote,mac,local_port,remote_port)
         || usize::from(word(4)) != body.len()
     {
         return None;
@@ -106,7 +114,7 @@ pub fn decode<'a>(cfg: &Interface, frame: &'a [u8], direction: Direction) -> Opt
     }
     Some(Datagram {
         remote,
-        mac: ipv4::PEER_MAC,
+        mac,
         local_port,
         remote_port,
         bytes: &body[8..],
@@ -122,13 +130,20 @@ pub fn encode(
     bytes: &[u8],
     out: &mut [u8],
 ) -> Option<usize> {
+    encode_via(cfg,remote,mac,local_port,remote_port,bytes,out,|a,m,l,r| historical(cfg,a,m,l,r))
+}
+pub fn encode_via(
+    cfg: &Interface,
+    remote: Address,
+    mac: Mac,
+    local_port: u16,
+    remote_port: u16,
+    bytes: &[u8],
+    out: &mut [u8],
+    permitted: impl FnOnce(Address,Mac,u16,u16)->bool,
+) -> Option<usize> {
     let ipv6 = matches!(remote, Address::V6(_));
-    if remote != peer(ipv6)
-        || !cfg.on_link(remote)
-        || mac != ipv4::PEER_MAC
-        || !cfg.links.contains(&mac)
-        || !LOCAL_PORTS.contains(&local_port)
-        || remote_port != PEER_PORT
+    if !permitted(remote,mac,local_port,remote_port) || !cfg.links.contains(&mac) || local_port == 0 || remote_port == 0
         || bytes.len() > if ipv6 { 1452 } else { 1472 }
     {
         return None;

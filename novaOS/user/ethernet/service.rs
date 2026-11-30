@@ -18,6 +18,10 @@ mod net_wire;
 mod udp_wire;
 #[cfg(ethernet_tcp)]
 mod tcp_wire;
+#[cfg(ethernet_config)]
+mod config_link;
+#[cfg(ethernet_config)]
+mod config_filter;
 mod backend;
 mod canal;
 use canal::*;
@@ -301,7 +305,9 @@ impl Service {
                 lot.recevoir(&self.client, body, self.groupes, true)?;
                 permis = (0..usize::from(h.count)).all(|i| {
                     let f = lot.trame(i);
-                    #[cfg(ethernet_socle)]
+                    #[cfg(ethernet_config)]
+                    {config_filter::tx(f)}
+                    #[cfg(all(ethernet_socle,not(ethernet_config)))]
                     {
                         #[cfg(ethernet_udp)]
                         let udp = udp_wire::decode(&net_wire::LAB, f, ipv4::Direction::Tx).is_some();
@@ -319,7 +325,9 @@ impl Service {
                     { f[..6] == PAIR && f[6..12] == STATION && f[12..14] == [0x88, 0xb5] }
                 });
             }
-            #[cfg(ethernet_socle)]
+            #[cfg(ethernet_config)]
+            if matches!(h.op,wire::JOIN|wire::LEAVE) {permis=config_link::ALIASES.iter().any(|v| body==net_wire::solicited(config_link::v6(1,*v)).1);}
+            #[cfg(all(ethernet_socle,not(ethernet_config)))]
             if matches!(h.op, wire::JOIN | wire::LEAVE) { permis = body == net_wire::solicited(net_wire::LAB.v6).1; }
             let slots: [&[u8]; 8] = core::array::from_fn(|i| {
                 if h.op == wire::TX && i < usize::from(h.count) {

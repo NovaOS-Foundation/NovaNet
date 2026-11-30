@@ -59,6 +59,8 @@ impl Wait {
 }
 pub(super) struct Session<const QUEUE: usize> {
     grant: Grant,
+    #[cfg(ethernet_config)]
+    configured: Option<(Endpoint, [Endpoint; 2])>,
     sequence: u64,
     generation: u64,
     handle: Option<u64>,
@@ -84,6 +86,8 @@ impl<const QUEUE: usize> Session<QUEUE> {
     pub fn new(grant: Grant) -> Self {
         Self {
             grant,
+            #[cfg(ethernet_config)]
+            configured: None,
             sequence: 0,
             generation: 0,
             handle: None,
@@ -106,8 +110,19 @@ impl<const QUEUE: usize> Session<QUEUE> {
             denied_rx: 0,
         }
     }
+    #[cfg(ethernet_config)]
+    pub fn install_binding(&mut self, local: Endpoint, peers: [Endpoint; 2]) -> Result<()> {
+        if self.local.is_some() {return Err(DENIED);}
+        self.configured=Some((local,peers));
+        Ok(())
+    }
+    pub fn has_socket(&self) -> bool { self.handle.is_some() }
+    #[cfg(ethernet_config)]
+    fn binding(&self) -> Option<(Endpoint, [Endpoint; 2])> { self.configured }
+    #[cfg(not(ethernet_config))]
+    fn binding(&self) -> Option<(Endpoint, [Endpoint; 2])> { None }
     pub fn owns_port(&self, port: u16) -> bool {
-        self.grant.port == port
+        self.binding().map_or(self.grant.port, |(l,_)|l.port) == port
     }
     pub fn receive_peer(&self) -> Option<Address> {
         let local = self.local?;
@@ -142,10 +157,13 @@ impl<const QUEUE: usize> Session<QUEUE> {
     }
     pub fn push(&mut self, d: &udp_wire::Datagram) -> bool {
         let family = ip(d.remote);
-        let local_ip = match family {
+        let local_ip = if let Some((local,peers)) = self.binding() {
+            if !peers.contains(&Endpoint{ip:family,port:d.remote_port}) { return false; }
+            local.ip
+        } else {match family {
             Ip::V4(_) => Ip::V4(LAB.v4),
             Ip::V6(_) => Ip::V6(LAB.v6),
-        };
+        }};
         if self.local
             != Some(Endpoint {
                 ip: local_ip,
@@ -209,15 +227,18 @@ impl<const QUEUE: usize> Session<QUEUE> {
         match m.op {
             w::BIND => {
                 let dest = m.endpoint.ok_or(BAD_ARGUMENT)?;
-                let bit = match dest.ip {
-                    Ip::V4(a) if a == LAB.v4 => 1,
-                    Ip::V6(a) if a == LAB.v6 => 2,
-                    _ => return Err(DENIED),
-                };
-                if dest.port != self.grant.port || self.local.is_some() || self.used & bit != 0 {
-                    return Err(DENIED);
+                if self.local.is_some() {return Err(DENIED);}
+                if let Some((delegated,_))=self.binding() {
+                    if delegated!=dest {return Err(DENIED);}
+                } else {
+                    let bit = match dest.ip {
+                        Ip::V4(a) if a == LAB.v4 => 1,
+                        Ip::V6(a) if a == LAB.v6 => 2,
+                        _ => return Err(DENIED),
+                    };
+                    if dest.port != self.grant.port || self.used & bit != 0 {return Err(DENIED);}
+                    self.used |= bit;
                 }
-                self.used |= bit;
                 self.local = Some(dest);
             }
             w::DISARM if self.rights & w::RX != 0 => {
@@ -245,8 +266,7 @@ impl<const QUEUE: usize> Session<QUEUE> {
                 let dest = m.endpoint.ok_or(BAD_ARGUMENT)?;
                 let v6 = matches!(local.ip, Ip::V6(_));
                 if self.rights & w::TX == 0
-                    || address(dest.ip) != udp_wire::peer(v6)
-                    || dest.port != udp_wire::PEER_PORT
+                    || !self.binding().map_or_else(|| address(dest.ip) == udp_wire::peer(v6) && dest.port == udp_wire::PEER_PORT, |(_,peers)| peers.contains(&dest))
                 {
                     return Err(DENIED);
                 }

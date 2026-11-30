@@ -12,11 +12,14 @@ PEER=bytes.fromhex("024e56000001")
 MASK=(1<<32)-1
 
 def verify(capture, ledger=None):
+    return verify_frames(timed_frames(capture),ledger)
+
+def verify_frames(records, ledger=None):
     flows=defaultdict(list)
     neighbours=set()
     bad_reset=denied_port=0
     times=[]
-    for index,(timestamp,f) in enumerate(timed_frames(capture)):
+    for index,(timestamp,f) in enumerate(records):
         times.append(timestamp)
         outward=f[6:12]==GUEST
         if f[12:14]==b"\x08\x06" or (f[12:14]==b"\x86\xdd" and f[20]==58):

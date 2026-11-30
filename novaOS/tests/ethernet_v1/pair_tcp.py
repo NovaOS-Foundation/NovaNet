@@ -17,8 +17,9 @@ def addresses(family):
     prefix = "192.0.2." if family == 4 else "2001:db8:1::"
     return tuple(ip_address(prefix + h).packed for h in ("1", "2"))
 
-def packet(v, port, seq, ack, flags, data=b"", window=480):
-    guest, peer = addresses(v)
+def packet(v, port, seq, ack, flags, data=b"", window=480, *, ips=None, macs=None):
+    guest, peer = ips if ips is not None else addresses(v)
+    local_mac, peer_mac = macs if macs is not None else (LOCAL, PEER)
     opts = b"\x02\x04\x01\xe0" if flags & SYN else b""
     h = struct.pack("!HHIIBBHHH",43100,port,seq & MASK,ack & MASK,(5+len(opts)//4)<<4,flags,window,0,0)
     body = h + opts + data
@@ -27,8 +28,8 @@ def packet(v, port, seq, ack, flags, data=b"", window=480):
     body = body[:16]+struct.pack("!H",checksum(pseudo+body))+body[18:]
     if v==4:
         h = struct.pack("!BBHHHBBH4s4s",69,0,20+n,0,0x4000,64,6,0,peer,guest)
-        return (LOCAL+PEER+b"\x08\x00"+h[:10]+struct.pack("!H",checksum(h))+h[12:]+body).ljust(60,b"\0")
-    return LOCAL+PEER+b"\x86\xdd"+struct.pack("!IHBB16s16s",6<<28,n,6,64,peer,guest)+body
+        return (local_mac+peer_mac+b"\x08\x00"+h[:10]+struct.pack("!H",checksum(h))+h[12:]+body).ljust(60,b"\0")
+    return local_mac+peer_mac+b"\x86\xdd"+struct.pack("!IHBB16s16s",6<<28,n,6,64,peer,guest)+body
 
 def parse(f):
     v=f[14]>>4
@@ -213,6 +214,9 @@ def expected_retained(serial):
 def verify(report,peer,serial):
     if peer.thread.is_alive() or peer.error or len(peer.events)!=2 or not all(f["finished"] for f in peer.events):
         raise ValueError(f"pair TCP incomplet {peer.error}: {peer.events}")
+    return verify_isolation(report,serial)
+
+def verify_isolation(report,serial):
     if any(s not in serial for s in ("applications=[Exit(0), Exit(0)]","acteurs=[Exit(0), Exit(0), Exit(0)]","deux racines fermees","materiel=Ok(()) retrait=Ok(0)")):
         raise ValueError("sortie applicative ou révocation absente")
     if report["arch"]=="arm":

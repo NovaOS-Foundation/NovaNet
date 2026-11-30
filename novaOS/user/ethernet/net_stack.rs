@@ -65,6 +65,14 @@ impl<'a, 'p> Stack<'a, 'p> {
             requests,
         })
     }
+    /// Le service détient le seul écrivain. Les liaisons et requêtes de l'ancienne génération expirent.
+    pub fn reconfigure(&mut self, cfg: Interface<'a>) -> bool {
+        if !self.open || !cfg.valid() { return false; }
+        self.cfg=cfg;
+        self.slots.fill(Slot::Empty);
+        self.requests.fill(None);
+        true
+    }
     fn tick(&mut self, now: u64) -> bool {
         if !self.open {
             return false;

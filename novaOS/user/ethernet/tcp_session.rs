@@ -36,6 +36,8 @@ pub struct Grant<'a> {
 pub struct Lane<'a, const N: usize> {
     owner: u16,
     grant: Grant<'a>,
+    #[cfg(ethernet_config)]
+    configured_routes: Option<[Route; 2]>,
     rights: u16,
     serial: u32,
     root: Option<u64>,
@@ -57,6 +59,8 @@ impl<'a, const N: usize> Lane<'a, N> {
         Self {
             owner,
             grant,
+            #[cfg(ethernet_config)]
+            configured_routes: None,
             rights: 0,
             serial: 0,
             root: None,
@@ -74,6 +78,26 @@ impl<'a, const N: usize> Lane<'a, N> {
             rejected: 0,
         }
     }
+    /// Routes déléguées au port réservé, figées tant que la socket est ouverte.
+    #[cfg(ethernet_config)]
+    pub fn install_binding(&mut self, routes: [Route; 2]) -> Result<()> {
+        if self.bound.is_some() || self.route.is_some() { return Err(DENIED); }
+        // Le courtier garde l'ancien tuple en quarantaine. Un autre port a une séquence indépendante.
+        if self.configured_routes.is_some_and(|old| old[0].local != routes[0].local || old[0].local_port != routes[0].local_port) {
+            self.quiet[Self::family(routes[0].local)] = 0;
+        }
+        self.configured_routes=Some(routes);
+        Ok(())
+    }
+    fn authorized_routes(&self) -> &[Route] {
+        #[cfg(ethernet_config)]
+        if let Some(routes) = &self.configured_routes {
+            return routes;
+        }
+        self.grant.routes
+    }
+    pub fn listening(&self)->bool {self.listen}
+    pub fn has_socket(&self) -> bool { self.root.is_some() || self.route.is_some() }
     fn handle(&mut self) -> Result<u64> {
         self.serial = self.serial.checked_add(1).ok_or(LIMIT)?;
         Ok((u64::from(self.owner) + 1) << 32 | u64::from(self.serial))
@@ -98,8 +122,7 @@ impl<'a, const N: usize> Lane<'a, N> {
         }
         self.route.map(|r| r.remote).or_else(|| {
             self.bound.filter(|_| self.listen).and_then(|e| {
-                self.grant
-                    .routes
+                self.authorized_routes()
                     .iter()
                     .find(|r| r.local == addr(e.ip) && r.local_port == e.port)
                     .map(|r| r.remote)
@@ -154,7 +177,7 @@ impl<'a, const N: usize> Lane<'a, N> {
         now: u64,
         random: &mut impl FnMut() -> Option<u32>,
     ) {
-        if self.departed || !self.grant.routes.contains(&r) {
+        if self.departed || !self.authorized_routes().contains(&r) {
             return;
         }
         if self.route == Some(r) {
@@ -303,9 +326,7 @@ impl<'a, const N: usize> Lane<'a, N> {
             w::BIND if root && self.bound.is_none() => {
                 let e = m.endpoint.ok_or(BAD_ARGUMENT)?;
                 let ip = addr(e.ip);
-                if !self
-                    .grant
-                    .routes
+                if !self.authorized_routes()
                     .iter()
                     .any(|r| r.local == ip && r.local_port == e.port)
                 {
@@ -342,7 +363,7 @@ impl<'a, const N: usize> Lane<'a, N> {
                     local_port: local.port,
                     remote_port: e.port,
                 };
-                if !self.grant.routes.contains(&r)
+                if !self.authorized_routes().contains(&r)
                     || Self::family(r.local) != Self::family(r.remote)
                 {
                     return Err(DENIED);

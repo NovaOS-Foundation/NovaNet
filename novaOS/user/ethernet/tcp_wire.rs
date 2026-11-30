@@ -97,6 +97,14 @@ pub fn decode<'a>(
     f: &'a [u8],
     dir: Direction,
 ) -> Option<(Route, Mac, Segment<'a>)> {
+    decode_via(cfg,f,dir,|r,_|cfg.on_link(r.remote))
+}
+pub fn decode_via<'a>(
+    cfg: &Interface,
+    f: &'a [u8],
+    dir: Direction,
+    permitted: impl FnOnce(Route,Mac)->bool,
+) -> Option<(Route, Mac, Segment<'a>)> {
     if !(60..=1514).contains(&f.len()) {
         return None;
     }
@@ -140,7 +148,8 @@ pub fn decode<'a>(
         Address::V4(_) => Address::V4(cfg.v4),
         Address::V6(_) => Address::V6(cfg.v6),
     };
-    if local != local_ip || !cfg.on_link(remote) || local_port == 0 || remote_port == 0 {
+    let route=Route{local,remote,local_port,remote_port};
+    if local != local_ip || local_port == 0 || remote_port == 0 || !permitted(route,mac) {
         return None;
     }
     let header = usize::from(body[12] >> 4) * 4;
@@ -179,8 +188,18 @@ pub fn encode(
     s: Segment,
     out: &mut [u8],
 ) -> Option<usize> {
+    encode_via(cfg,route,mac,s,out,|r,_|cfg.on_link(r.remote))
+}
+pub fn encode_via(
+    cfg: &Interface,
+    route: Route,
+    mac: Mac,
+    s: Segment,
+    out: &mut [u8],
+    permitted: impl FnOnce(Route,Mac)->bool,
+) -> Option<usize> {
     let v6 = matches!(route.remote, Address::V6(_));
-    if !cfg.on_link(route.remote)
+    if !permitted(route,mac)
         || !cfg.links.contains(&mac)
         || route.local_port == 0
         || route.remote_port == 0

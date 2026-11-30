@@ -30,6 +30,21 @@ mod tcp_stream;
 mod tcp_session;
 #[cfg(ethernet_tcp)]
 mod tcp_actor;
+#[cfg(ethernet_config)]
+#[path="../../abi/net_config.rs"]
+mod config_ipc;
+#[cfg(ethernet_config)]
+mod routing;
+#[cfg(ethernet_config)]
+mod config_service;
+#[cfg(ethernet_config)]
+mod port_pool;
+#[cfg(ethernet_config)]
+mod config_hub;
+#[cfg(ethernet_config)]
+mod config_io;
+#[cfg(ethernet_config)]
+mod config_link;
 #[cfg(ethernet_socle)]
 mod net_stack;
 #[cfg(ethernet_socle)]
@@ -377,6 +392,8 @@ impl Client {
             require(nego.payload[32] & 1 == 1)?;
             require(self.ctrl(wire::JOIN,0,&[0x33,0x33,0,0,0,1])?.payload[6]==3)?;
             require(self.ctrl(wire::JOIN,0,&net_wire::solicited(net_wire::LAB.v6).1)?.len==32)?;
+            #[cfg(ethernet_config)]
+            require(self.ctrl(wire::JOIN,0,&net_wire::solicited(config_link::v6(1,4)).1)?.len==32)?;
         }
         require(self.ctrl(wire::LINK, 0, &[])?.len == 48)?;
         let no = call(IPC_FEATURES, cfg(10), u64::from(SEND), 1);
