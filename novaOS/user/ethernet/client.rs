@@ -6,6 +6,12 @@ mod canal;
 mod ipv4;
 #[cfg(ethernet_ipv4)]
 mod echo;
+#[cfg(ethernet_socle)]
+mod net_wire;
+#[cfg(ethernet_socle)]
+mod net_stack;
+#[cfg(ethernet_socle)]
+mod stack_actor;
 #[cfg(ethernet_3b_incidents)]
 mod incidents;
 #[allow(dead_code)]
@@ -323,6 +329,8 @@ impl Client {
         require(t == if boite { 2 } else { 1 })?;
         self.c.boite = boite;
         let mut options = [0; 16];
+        #[cfg(ethernet_socle)]
+        options[..8].copy_from_slice(&1u64.to_le_bytes());
         // Un client v1 antérieur ignore le bit optionnel même avec une boîte disponible.
         if self.c.boite && cfg(11) != 21 {
             options[8..].copy_from_slice(&wire::BOITE_GROUPEE.to_le_bytes());
@@ -342,6 +350,12 @@ impl Client {
             open.payload[32..36] == [rights[0], 8, 1, 1]
                 && open.payload[38..44] == [0x52, 0x54, 0, 0x12, 0x34, 0x56],
         )?;
+        #[cfg(ethernet_socle)]
+        {
+            require(nego.payload[32] & 1 == 1)?;
+            require(self.ctrl(wire::JOIN,0,&[0x33,0x33,0,0,0,1])?.payload[6]==3)?;
+            require(self.ctrl(wire::JOIN,0,&net_wire::solicited(net_wire::LAB.v6).1)?.len==32)?;
+        }
         require(self.ctrl(wire::LINK, 0, &[])?.len == 48)?;
         let no = call(IPC_FEATURES, cfg(10), u64::from(SEND), 1);
         require(no.status == DENIED)?;
@@ -481,7 +495,9 @@ extern "C" fn run() -> ! {
             generations: [1; 8],
             groupes: false,
         };
-        #[cfg(ethernet_ipv4)]
+        #[cfg(ethernet_socle)]
+        { client.ouvrir()?; client.dual_stack() }
+        #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
         { client.ouvrir()?; client.echo_service() }
         #[cfg(not(ethernet_ipv4))]
         { client.exercer() }

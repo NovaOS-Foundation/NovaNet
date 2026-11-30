@@ -14,7 +14,7 @@ pub enum Kind {
     Reply,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Copy, Clone)]
 pub struct Message<'a> {
     pub kind: Kind,
     pub id: u16,
@@ -46,32 +46,30 @@ fn checksum(bytes: &[u8]) -> u16 {
 }
 
 pub fn decode(frame: &[u8], direction: Direction) -> Option<Message<'_>> {
-    if !(60..=ETHER + MTU).contains(&frame.len()) {
-        return None;
-    }
     let (src, dst, src_ip, dst_ip) = match direction {
         Direction::Tx => (LOCAL_MAC, PEER_MAC, LOCAL_IP, PEER_IP),
         Direction::Rx => (PEER_MAC, LOCAL_MAC, PEER_IP, LOCAL_IP),
     };
+    decode_between(frame, src, dst, src_ip, dst_ip)
+}
+
+pub fn decode_between(
+    frame: &[u8],
+    src: [u8; 6],
+    dst: [u8; 6],
+    src_ip: [u8; 4],
+    dst_ip: [u8; 4],
+) -> Option<Message<'_>> {
+    if !(60..=ETHER + MTU).contains(&frame.len()) {
+        return None;
+    }
     if frame[..6] != dst || frame[6..12] != src || frame[12..14] != [8, 0] {
         return None;
     }
-    let ip = &frame[ETHER..];
-    let len = usize::from(word(ip, 2));
-    if ip[0] != 0x45
-        || !(IPV4 + ECHO..=ip.len()).contains(&len)
-        || frame.len() != (ETHER + len).max(60)
-        || ip[len..].iter().any(|&b| b != 0)
-        || word(ip, 6) & !0x4000 != 0
-        || ip[8] == 0
-        || ip[9] != 1
-        || ip[12..16] != src_ip
-        || ip[16..20] != dst_ip
-        || checksum(&ip[..IPV4]) != 0
-    {
+    let (proto, icmp) = datagram(frame, src_ip, dst_ip)?;
+    if proto != 1 || icmp.len() < ECHO {
         return None;
     }
-    let icmp = &ip[IPV4..len];
     let kind = match (icmp[0], icmp[1]) {
         (8, 0) => Kind::Request,
         (0, 0) => Kind::Reply,
@@ -88,7 +86,40 @@ pub fn decode(frame: &[u8], direction: Direction) -> Option<Message<'_>> {
     })
 }
 
+/// Valide le datagramme unicast à en-tête fixe avant la répartition par protocole.
+pub fn datagram(frame: &[u8], src_ip: [u8; 4], dst_ip: [u8; 4]) -> Option<(u8, &[u8])> {
+    if !(60..=ETHER + MTU).contains(&frame.len()) || frame[12..14] != [8, 0] {
+        return None;
+    }
+    let ip = &frame[ETHER..];
+    let len = usize::from(word(ip, 2));
+    if ip[0] != 0x45
+        || !(IPV4..=ip.len()).contains(&len)
+        || frame.len() != (ETHER + len).max(60)
+        || ip[len..].iter().any(|&b| b != 0)
+        || word(ip, 6) & !0x4000 != 0
+        || ip[8] == 0
+        || ip[12..16] != src_ip
+        || ip[16..20] != dst_ip
+        || checksum(&ip[..IPV4]) != 0
+    {
+        return None;
+    }
+    Some((ip[9], &ip[IPV4..len]))
+}
+
 pub fn encode(msg: &Message<'_>, out: &mut [u8]) -> Option<usize> {
+    encode_between(msg, out, LOCAL_MAC, PEER_MAC, LOCAL_IP, PEER_IP)
+}
+
+pub fn encode_between(
+    msg: &Message<'_>,
+    out: &mut [u8],
+    src: [u8; 6],
+    dst: [u8; 6],
+    src_ip: [u8; 4],
+    dst_ip: [u8; 4],
+) -> Option<usize> {
     if msg.data.len() > MTU - IPV4 - ECHO {
         return None;
     }
@@ -96,8 +127,8 @@ pub fn encode(msg: &Message<'_>, out: &mut [u8]) -> Option<usize> {
     let frame_len = (ETHER + len).max(60);
     let frame = out.get_mut(..frame_len)?;
     frame.fill(0);
-    frame[..6].copy_from_slice(&PEER_MAC);
-    frame[6..12].copy_from_slice(&LOCAL_MAC);
+    frame[..6].copy_from_slice(&dst);
+    frame[6..12].copy_from_slice(&src);
     frame[12..14].copy_from_slice(&[8, 0]);
     let ip = &mut frame[ETHER..ETHER + len];
     ip[0] = 0x45;
@@ -106,8 +137,8 @@ pub fn encode(msg: &Message<'_>, out: &mut [u8]) -> Option<usize> {
     ip[6] = 0x40;
     ip[8] = 64;
     ip[9] = 1;
-    ip[12..16].copy_from_slice(&LOCAL_IP);
-    ip[16..20].copy_from_slice(&PEER_IP);
+    ip[12..16].copy_from_slice(&src_ip);
+    ip[16..20].copy_from_slice(&dst_ip);
     let check = checksum(&ip[..IPV4]);
     ip[10..12].copy_from_slice(&check.to_be_bytes());
     let icmp = &mut ip[IPV4..];

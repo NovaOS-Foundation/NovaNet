@@ -5,7 +5,7 @@ mod state;
 use state::{Received, Session};
 
 impl Client {
-    fn soumettre_trame(&self, ticket: u64, trame: &[u8]) -> Result<ReceiveV1> {
+    pub(super) fn soumettre_trame(&self, ticket: u64, trame: &[u8]) -> Result<ReceiveV1> {
         let desc = wire::descriptor(0, trame.len() as u16, self.generations[0]);
         self.envoyer(wire::TX, ticket, 1, &desc)?;
         if self.groupes {
@@ -17,7 +17,7 @@ impl Client {
         self.recu(wire::TX, ticket)
     }
 
-    fn confirmer_tx(&mut self, ticket: u64) -> Result<()> {
+    pub(super) fn confirmer_tx(&mut self, ticket: u64) -> Result<()> {
         for _ in 0..10000 {
             let q = self.ctrl(wire::QUERY, 0, &ticket.to_le_bytes())?;
             require(q.payload[6] == 1 && q.len == 44)?;
@@ -33,6 +33,10 @@ impl Client {
 
     fn fermer_echo(&mut self, session: &mut Session<'_>) -> Result<()> {
         session.close();
+        self.fermer_port()
+    }
+
+    pub(super) fn fermer_port(&mut self) -> Result<()> {
         let close = self.ctrl(wire::CLOSE, 0, &[])?;
         require(close.len == 32 && close.payload[6] == 1)?;
         let id = self.corr;

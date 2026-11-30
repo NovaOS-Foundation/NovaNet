@@ -143,24 +143,30 @@ class Pair:
 
 
 def verify(report, peer, serial):
-    revoked = peer.cas == "ipv4-revocation"
+    revoked = peer.cas.endswith("-revocation")
+    dual = peer.cas.startswith("reseau")
     arm = report["arch"] == "arm"
     selection = re.search(r"E3B transport_client=Some\((\d+)\)", serial)
     result = re.search(r"ETH3 IPC colonnes=.* client=(\[[^\]]+\]) service=(\[[^\]]+\]) pilote=(\[[^\]]+\])", serial)
     if not result or not selection:
         raise ValueError("compteurs IPC ou négociation absents")
-    report["ipc"] = {name:json.loads(row) for name,row in zip(("ipv4","ethernet","pilote"), result.groups())}
+    report["ipc"] = {name:json.loads(row) for name,row in zip(("reseau" if dual else "ipv4","ethernet","pilote"), result.groups())}
     report["transport_client"] = int(selection[1])
-    if report["transport_client"] != (1 if peer.cas=="ipv4-data" else 3):
+    if report["transport_client"] != (1 if peer.cas.endswith("-data") else 3):
         raise ValueError("transport inattendu")
-    client = report["ipc"]["ipv4"]
-    if (sum(client[2:4]) == 0) != (peer.cas=="ipv4-data"):
+    client = report["ipc"]["reseau" if dual else "ipv4"]
+    if (sum(client[2:4]) == 0) != (peer.cas.endswith("-data")):
         raise ValueError("données et compteurs PUT/TAKE incohérents")
     mem = re.search(r"pages_ouverture=(\d+) pages_publication=(\d+)", serial)
     if not mem:
         raise ValueError("mesures mémoire absentes")
     report["pages_4k_port"] = dict(ouverture=int(mem[1]),publication=int(mem[2]))
-    if peer.thread.is_alive() or peer.error or peer.frames != (1 if revoked else 2):
+    if dual:
+        mem_net = re.search(r"RESEAU mem voisins=(\d+)/(\d+) requetes=(\d+)/(\d+) etat=(\d+)",serial)
+        if not mem_net:
+            raise ValueError("mémoire du service absente")
+        report["memoire_etat_reseau"] = dict(zip(("voisins","cache_octets","requetes","correlations_octets","etat_octets"),map(int,mem_net.groups())))
+    if peer.thread.is_alive() or peer.error or peer.frames != ((2 if dual else 1) if revoked else (20 if dual else 2)):
         raise ValueError("capture du pair incomplète: "+str(peer.error))
     if arm and not report["volume_relu_identique"]:
         raise ValueError("volume P9 modifié")
@@ -171,7 +177,7 @@ def verify(report, peer, serial):
         raise ValueError("reçu VT-d ou fermeture BME absent")
     if revoked:
         if ("acteurs=[Exit(10), Exit(0), Exit(0)]" not in serial or "materiel=Err(5)" not in serial
-            or "tx_publies=1" not in serial):
+            or ("tx_publies=2" if dual else "tx_publies=1") not in serial):
             raise ValueError("preuve de révocation du titulaire incomplète")
         if arm:
             if ("rendus=8 quarantaine=14 detache=false" not in serial or
@@ -183,16 +189,21 @@ def verify(report, peer, serial):
     else:
         attendu = "NET ARM bilan Ok(())" if arm else "NET Q35 etat=Ok(())"
         if (attendu not in serial or "acteurs=[Exit(0), Exit(0), Exit(0)]" not in serial
-            or "materiel=Ok(()) retrait=Ok(" not in serial or "ETH3 drainage tx=2 rx=16 " not in serial):
+            or "materiel=Ok(()) retrait=Ok(" not in serial or ("ETH3 drainage tx=20 rx=32 " if dual else "ETH3 drainage tx=2 rx=16 ") not in serial):
             raise ValueError("restitution nominale incomplète")
-        counts = re.search(r"IPV4 decode invalides=(\d+) sans_demande=(\d+) correspondances=(\d+) reponses=(\d+)", serial)
-        if not counts or tuple(map(int, counts.groups())) != (10, 2, 1, 1):
+        counts = re.search(r"(?:IPV4|RESEAU) decode invalides=(\d+) sans_demande=(\d+) correspondances=(\d+) reponses=(\d+)", serial)
+        if not counts or tuple(map(int, counts.groups())) != ((6, 4, 8, 4) if dual else (10, 2, 1, 1)):
             raise ValueError("comptages du décodeur et de la corrélation")
-        closure = re.search(r"IPV4 fermeture credits=(\d+) rx=(\d+) rendus=(\d+) tx_complets=(\d+)", serial)
-        if not closure or tuple(map(int, closure.groups())) != (8, 14, 14, 2):
+        closure = re.search(r"(?:IPV4|RESEAU) fermeture credits=(\d+) rx=(\d+) rendus=(\d+) tx_complets=(\d+)", serial)
+        if not closure or tuple(map(int, closure.groups())) != ((8, 30, 30, 20) if dual else (8, 14, 14, 2)):
             raise ValueError("crédits ou reçus à la fermeture")
         report["fermeture"] = dict(zip(("credits","rx","rendus","tx_complets"),map(int,closure.groups())))
-        report["reception_ipv4"] = dict(zip(("invalides","sans_demande","correspondances","reponses"),map(int,counts.groups())))
+        report["reception_reseau" if dual else "reception_ipv4"] = dict(zip(("invalides","sans_demande","correspondances","reponses"),map(int,counts.groups())))
         event = {e["action"]:e["ns"] for e in peer.events}
-        report["aller_retour_pair_ns"] = event["guest-reply"] - event["peer-request"]
+        if dual:
+            starts = [e["ns"] for e in peer.events if e["action"]=="challenge"]
+            ends = [e["ns"] for e in peer.events if e["action"]=="answer"]
+            report["aller_retour_pair_ns"] = [b-a for a,b in zip(starts,ends,strict=True)]
+        else:
+            report["aller_retour_pair_ns"] = event["guest-reply"] - event["peer-request"]
     return True

@@ -12,6 +12,8 @@ pub use ethernet::wire;
 #[cfg(ethernet_ipv4)]
 #[allow(dead_code)]
 mod ipv4;
+#[cfg(ethernet_socle)]
+mod net_wire;
 mod backend;
 mod canal;
 use canal::*;
@@ -295,12 +297,16 @@ impl Service {
                 lot.recevoir(&self.client, body, self.groupes, true)?;
                 permis = (0..usize::from(h.count)).all(|i| {
                     let f = lot.trame(i);
-                    #[cfg(ethernet_ipv4)]
+                    #[cfg(ethernet_socle)]
+                    { net_wire::decode(&net_wire::LAB,f,ipv4::Direction::Tx).is_some() }
+                    #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
                     { ipv4::decode(f, ipv4::Direction::Tx).is_some() }
                     #[cfg(not(ethernet_ipv4))]
                     { f[..6] == PAIR && f[6..12] == STATION && f[12..14] == [0x88, 0xb5] }
                 });
             }
+            #[cfg(ethernet_socle)]
+            if matches!(h.op, wire::JOIN | wire::LEAVE) { permis = body == net_wire::solicited(net_wire::LAB.v6).1; }
             let slots: [&[u8]; 8] = core::array::from_fn(|i| {
                 if h.op == wire::TX && i < usize::from(h.count) {
                     lot.trame(i)
@@ -503,7 +509,7 @@ fn start() -> Result<()> {
     let api = Endpoint::new(
         peer,
         u8::try_from(cfg(17)).map_err(|_| DENIED)?,
-        ethernet::BOITE_GROUPEE,
+        ethernet::BOITE_GROUPEE | if cfg!(ethernet_socle) { ethernet::MULTICAST } else { 0 },
         STATION,
     );
     let mut s = Service {
