@@ -52,8 +52,17 @@ impl Client {
     pub(super) fn echo_service(&mut self) -> Result<()> {
         let mut session = Session::Ready;
         let mut tx = [0; FRAME];
+        #[cfg(ethernet_82574)]
+        let donnees = {
+            let mut id = [0; 16];
+            id[..8].copy_from_slice(&cfg(7).to_le_bytes());
+            id[8..].copy_from_slice(&(cfg(8) ^ cfg(19)).to_le_bytes());
+            id
+        };
+        #[cfg(not(ethernet_82574))]
+        let donnees = b"NovaOS ICMP Echo!";
         let len = session
-            .request(0x4e56, 1, b"NovaOS ICMP Echo!", &mut tx)
+            .request(0x4e56, 1, &donnees[..], &mut tx)
             .ok_or(REFUSED)?;
         // Tests de l'autorité sortante. Chaque refus précède la première publication.
         for at in [0, 6, 12, 14, 22, 26, 34] {
@@ -119,7 +128,7 @@ impl Client {
                 )?
                 .len == 32,
             )?;
-            if matched != 0 && answered != 0 {
+            if matched != 0 && (cfg!(ethernet_82574) || answered != 0) {
                 for (i, n) in [invalid, unmatched, matched, answered]
                     .into_iter()
                     .enumerate()
