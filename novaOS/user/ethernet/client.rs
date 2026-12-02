@@ -6,6 +6,9 @@ mod canal;
 mod ipv4;
 #[cfg(ethernet_ipv4)]
 mod echo;
+#[cfg(ethernet_82574)]
+#[path="../../../components/shell/netctl_command.rs"]
+mod netctl;
 #[cfg(ethernet_socle)]
 mod net_wire;
 #[cfg(ethernet_udp)]

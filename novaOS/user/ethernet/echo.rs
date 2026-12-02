@@ -4,6 +4,45 @@ use super::*;
 mod state;
 use state::{Received, Session};
 
+#[cfg(ethernet_82574)]
+fn observer_port() -> Result<()> {
+    use nova_system::network::{self, Frame, Op};
+    let (mut s,info)=network::Session::from_launch()?;
+    require(info.value==network::OBSERVE)?;
+    let mut tentative=Frame::new(Op::Begin);
+    tentative.generation=info.generation;
+    require(s.request(tentative)==Err(DENIED))?;
+    require(s.port_status(info.generation.checked_add(1).ok_or(REFUSED)?)==Err(REVOKED))?;
+    let p=s.port_status(info.generation)?;
+    require(p.received==1 && p.completed_tx==1 && p.mbps!=0)?;
+    // Le banc conserve la ligne réellement formatée par la commande de nsh.
+    struct Ligne { mots:[u8;128], n:usize }
+    impl core::fmt::Write for Ligne {
+        fn write_str(&mut self,s:&str)->core::fmt::Result {
+            let fin=self.n.checked_add(s.len()).ok_or(core::fmt::Error)?;
+            self.mots.get_mut(self.n..fin).ok_or(core::fmt::Error)?.copy_from_slice(s.as_bytes());
+            self.n=fin;
+            Ok(())
+        }
+    }
+    for fr in [true,false] {
+        let mut ligne=Ligne{mots:[0;128],n:0};
+        super::netctl::run(&mut s,&["port"],&mut ligne,fr)?;
+        require(ligne.mots[..ligne.n].ends_with(b"RX 1 TX 1\n"))?;
+        // DEBUG_WRITE accepte uniquement l'ASCII imprimable. Conserver les
+        // octets UTF-8 exacts, y compris le LF, sur la sortie de preuve.
+        let mut hex=[0u8;256];
+        let chiffres=b"0123456789abcdef";
+        for (i,&v) in ligne.mots[..ligne.n].iter().enumerate() {
+            hex[2*i]=chiffres[usize::from(v>>4)];
+            hex[2*i+1]=chiffres[usize::from(v&15)];
+        }
+        let n=2*ligne.n;
+        require(value(call(DEBUG_WRITE,hex.as_ptr() as u64,n as u64,0))?==n as u64)?;
+    }
+    Ok(())
+}
+
 impl Client {
     pub(super) fn soumettre_trame(&self, ticket: u64, trame: &[u8]) -> Result<ReceiveV1> {
         let desc = wire::descriptor(0, trame.len() as u16, self.generations[0]);
@@ -129,6 +168,20 @@ impl Client {
                 .len == 32,
             )?;
             if matched != 0 && (cfg!(ethernet_82574) || answered != 0) {
+                #[cfg(ethernet_82574)]
+                {
+                    observer_port()?;
+                    if cfg(84) != 0 {
+                        // Délai du client de qualification. Fermer le port même
+                        // si le terminal disparaît ou si l'opérateur ne répond pas.
+                        let fin = receive_for(self.c.rx, 10_000);
+                        if !matches!(fin, Ok(m) if m.kind == 1 && m.tag == EVENT &&
+                            m.len == 7 && &m.payload[..7] == b"NSHDONE") {
+                            self.fermer_echo(&mut session)?;
+                            return Err(TIMED_OUT);
+                        }
+                    }
+                }
                 for (i, n) in [invalid, unmatched, matched, answered]
                     .into_iter()
                     .enumerate()

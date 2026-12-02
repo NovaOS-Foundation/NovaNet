@@ -55,6 +55,25 @@ fn req(op: Op, g: u64) -> Frame {
     f.generation = g;
     f
 }
+#[test]
+fn port_materiel_format_et_service_sans_telemetrie() {
+    use config_ipc::PortStatus;
+    let status = PortStatus { mbps: 1000, full_duplex: true, received: u64::MAX, completed_tx: 3 };
+    let bytes = status.encode();
+    assert_eq!(PortStatus::decode(&bytes), Some(status));
+    assert_eq!(PortStatus::decode(&bytes[..23]), None);
+    for (offset, value) in [(2, 2), (7, 1)] {
+        let mut bad = bytes;
+        bad[offset] = value;
+        assert_eq!(PortStatus::decode(&bad), None);
+    }
+    let mut zero = bytes;
+    zero[..2].fill(0);
+    assert_eq!(PortStatus::decode(&zero), None);
+    let mut authority = Authority::new(config_ipc::OBSERVE);
+    let mut table = Table::<1>::new(Config::new(LAB), POLICY).unwrap();
+    assert!(authority.apply(&mut table, &req(Op::PortStatus, 1)).is_err());
+}
 fn install(g: u64) -> Frame {
     let mut f = req(Op::Install, g);
     f.address = Some([198, 51, 100, 0].into());

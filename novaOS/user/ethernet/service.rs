@@ -23,6 +23,9 @@ mod config_link;
 #[cfg(ethernet_config)]
 mod config_filter;
 mod backend;
+#[cfg(ethernet_82574)]
+#[path="../../abi/net_config.rs"]
+mod ncfg;
 mod canal;
 use canal::*;
 use ethernet::{
@@ -50,8 +53,47 @@ struct Service {
     dernier: u64,
     admission: Option<(u64, u16)>,
     publications: u64,
+    #[cfg(ethernet_82574)]
+    lien_ouverture: u64,
 }
 impl Service {
+    #[cfg(ethernet_82574)]
+    fn consulter(&mut self, msg: &ReceiveV1, dernier: &mut u64, reponse: u64, observateur: bool) -> Result<bool> {
+        use ncfg::{Frame,Op,PortStatus};
+        let q=Frame::decode(&msg.payload[..msg.len as usize]);
+        let mut r=Frame::new(q.as_ref().map_or(Op::Discover,|f|f.op));
+        let mut statut=None;
+        let res=(|| {
+            let q=q.ok_or(BAD_ARGUMENT)?;
+            require(q.valid_request())?;
+            if msg.tag<=*dernier {return Err(REVOKED);}
+            *dernier=msg.tag;
+            if !self.ouverts || self.perdu {return Err(REVOKED);}
+            let (_,stats)=self.api.port().and_then(|p|p.observe(self.peer)).map_err(|_|DENIED)?;
+            r.generation=self.peer.epoch;
+            match q.op {
+                Op::Discover=>r.value=ncfg::OBSERVE,
+                Op::Close if observateur => (),
+                Op::PortStatus if q.generation!=self.peer.epoch=>return Err(REVOKED),
+                Op::PortStatus=>{
+                    let mbps=u16::try_from(self.lien_ouverture>>1).map_err(|_|REFUSED)?;
+                    if mbps==0 {return Err(REFUSED);}
+                    statut=Some(PortStatus{mbps,full_duplex:self.lien_ouverture&1!=0,
+                                          received:stats.rx,completed_tx:stats.complete});
+                }
+                _=>return Err(DENIED)
+            }
+            Ok(())
+        })();
+        let mut tampon=[0;ncfg::SIZE+PortStatus::SIZE];
+        r.status=res.err().unwrap_or(OK) as u8;
+        tampon[..ncfg::SIZE].copy_from_slice(&r.encode());
+        let n=if let Some(s)=statut {
+            tampon[ncfg::SIZE..].copy_from_slice(&s.encode()); tampon.len()
+        } else {ncfg::SIZE};
+        send_for(reponse, msg.tag, &tampon[..n], TIMEOUT)?;
+        Ok(observateur && r.op == Op::Close && r.status == 0)
+    }
     fn cmd(&self, op: u64, arg: u64) -> Result<u64> {
         self.io.envoyer(DRIVER, &pair(op, arg))?;
         let (s, v) = fields(&self.io.recevoir(DRIVER)?)?;
@@ -266,7 +308,28 @@ impl Service {
         self.client
             .envoyer(EVENT, &pair(1, if self.client.boite { 2 } else { 1 }))?;
         let mut lot = Trames::vide();
+        #[cfg(ethernet_82574)]
+        let mut dernier_tag=0;
+        #[cfg(ethernet_82574)]
+        let (mut console, mut tag_console) = (cfg(84), 0);
         loop {
+            #[cfg(ethernet_82574)]
+            if console != 0 {
+                // Deux canaux scalaires propres à nsh. Une requête Ethernet v1
+                // reçue ici ne peut jamais atteindre le chemin TX/RX du titulaire.
+                let ferme = match receive_for(console, 0) {
+                    Ok(r) if r.kind == 1 && r.len <= 128 && r.tag >> 56 == 0x4e =>
+                        self.consulter(&r, &mut tag_console, cfg(85), true).unwrap_or(true),
+                    Err(WOULD_BLOCK | TIMED_OUT) => false,
+                    _ => true,
+                };
+                if ferme {
+                    console = 0;
+                    // Marque de fin de l'observateur pour le client du banc.
+                    // Aucun crédit matériel ne dépend de la lecture de ce message.
+                    let _ = send_frame(self.client.tx, EVENT, b"NSHDONE", 0, false);
+                }
+            }
             let msg = match receive_for(self.client.rx, 1) {
                 Err(TIMED_OUT) if self.ouverts => {
                     if !self.perdu
@@ -284,7 +347,13 @@ impl Service {
                 Err(TIMED_OUT) => continue,
                 v => v?,
             };
-            require(msg.kind == 1 && msg.tag == CONTROL && msg.len <= 128)?;
+            require(msg.kind == 1 && msg.len <= 128)?;
+            #[cfg(ethernet_82574)]
+            if msg.tag>>56==0x4e {
+                self.consulter(&msg, &mut dernier_tag, self.client.tx, false)?;
+                continue;
+            }
+            require(msg.tag==CONTROL)?;
             let raw = &msg.payload[..msg.len as usize];
             let Ok((h, body)) = wire::Header::decode(raw) else {
                 continue;
@@ -391,7 +460,9 @@ impl Service {
                         != 0;
             }
             if h.op == wire::OPEN && !self.ouverts {
-                self.cmd(backend::OUVRIR, 0)?;
+                let _echantillon=self.cmd(backend::OUVRIR, 0)?;
+                #[cfg(ethernet_82574)]
+                {self.lien_ouverture=_echantillon;}
                 self.ouverts = true;
             }
             if h.op == wire::CLOSE {
@@ -549,6 +620,8 @@ fn start() -> Result<()> {
         dernier: 0,
         admission: None,
         publications: 0,
+        #[cfg(ethernet_82574)]
+        lien_ouverture:0,
     };
     let result = s.servir();
     if result.is_err()

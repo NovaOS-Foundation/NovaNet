@@ -1,6 +1,8 @@
 //! Dialogue privé Ethernet v1 partagé par les adaptateurs sur copies CPU.
 use crate::{backend::*, canal::*, runtime::*};
 pub trait Backend {
+    /// Échantillon du PHY à l'ouverture. Zéro si le pilote n'en fournit pas.
+    fn lien_ouverture(&self)->u64 {0}
     fn preparer(&mut self, coupon: usize, frame: &[u8]) -> Result<()>;
     fn publier(&mut self, n: usize) -> Result<()>;
     fn completions(&mut self, n: usize) -> Result<u8>;
@@ -11,7 +13,7 @@ pub fn servir<B: Backend>(lien: Canal, ouvrir: impl FnOnce() -> Result<B>) -> Re
     let ouverture = fields(&lien.recevoir(DRIVER)?)?;
     require(ouverture == (OUVRIR, 0))?;
     let mut port = ouvrir()?;
-    lien.envoyer(DRIVER, &pair(OK, 0))?;
+    lien.envoyer(DRIVER, &pair(OK, port.lien_ouverture()))?;
     let mut frame = [0u8; FRAME];
     loop {
         let msg = lien.recevoir(DRIVER)?;

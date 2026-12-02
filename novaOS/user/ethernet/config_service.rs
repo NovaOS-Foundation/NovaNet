@@ -59,6 +59,7 @@ impl<'a, const N: usize> Authority<'a, N> {
         r.generation = table.generation();
         let iface = table.current.interface;
         match q.op {
+            Op::PortStatus => return Err(if self.rights & ipc::OBSERVE==0 {DENIED} else {REFUSED}),
             Op::Close => {
                 self.revoke();
                 return Ok(r);
