@@ -39,7 +39,9 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
         return d.local_port == udp_wire::LOCAL_PORTS[0];
     }
     if let Some((r, mac, _)) = tcp_wire::decode(&LAB, f, sens) {
-        return mac == ipv4::PEER_MAC && tcp_wire::lab_routes(tcp_wire::LAB_PORTS[0]).contains(&r);
+        return mac == ipv4::PEER_MAC
+            && (tcp_wire::lab_routes(tcp_wire::LAB_PORTS[0]).contains(&r)
+                || tcp_wire::lab_routes(tcp_wire::LAB_PORTS[1]).contains(&r));
     }
     let Some((p, _)) = auto_link::decode(f, tx) else {
         return false;
@@ -47,7 +49,8 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
     match p.server {
         67 => {
             if tx {
-                p.local == V4([0; 4]) && p.remote == V4([255; 4])
+                (p.local == V4([0; 4]) && p.remote == V4([255; 4]))
+                    || (p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4))
             } else {
                 p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4)
             }

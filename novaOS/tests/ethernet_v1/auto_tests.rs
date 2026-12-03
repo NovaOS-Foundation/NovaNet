@@ -491,3 +491,27 @@ fn address_change_retires_only_affected_transport_owner() {
     assert!(hub.active_port(0, false).is_none());
     assert!(hub.active_port(1, false).is_some());
 }
+
+#[path="../../user/ethernet/baux_pci.rs"]
+mod baux_pci;
+#[test]
+fn attribution_renouvellement_expiration_et_recul_horloge_pci() {
+    let mut b=baux_pci::Baux::default();
+    let mut g=dhcp::reply6(&v6(),0x010203,false).unwrap();
+    g.selected.address=net_wire::Address::V6(net_wire::LAB.v6);
+    g.dns=[Some(udp_wire::peer(true)),None];
+    assert!(!b.installer(true,g,0,true));
+    assert!(b.installer(true,g,0,false));
+    assert!(!b.installer(true,g,4,true));
+    let mut faux=g;
+    faux.dns=[None;2];
+    assert!(!b.installer(true,faux,5,true));
+    assert_eq!(b.actif(true),Some(g));
+    assert!(b.installer(true,g,5,true));
+    assert_eq!(b.echeance(true,true),Some(15));
+    assert!(b.actualiser(14) && b.actif(true).is_some());
+    assert!(b.actualiser(15) && b.actif(true).is_none());
+    assert!(b.installer(true,g,16,false));
+    assert!(!b.actualiser(15));
+    assert!(b.actif(true).is_none());
+}
