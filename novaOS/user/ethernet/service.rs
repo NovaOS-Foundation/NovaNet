@@ -21,6 +21,9 @@ mod udp_wire;
 #[cfg(ethernet_82574)]
 #[allow(dead_code)]
 mod udp_82574;
+#[cfg(ethernet_82574)]
+#[allow(dead_code)]
+mod suite_82574;
 #[cfg(ethernet_tcp)]
 mod tcp_wire;
 #[cfg(ethernet_config)]
@@ -395,6 +398,8 @@ impl Service {
                     }
                     #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
                     {
+                        #[cfg(ethernet_82574)]
+                        if cfg(20)==0x82574 {return suite_82574::admis(f,true)}
                         #[cfg(ethernet_82574)]
                         if cfg(20)==17 {
                             let mut defi=[0;16];

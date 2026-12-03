@@ -89,6 +89,11 @@ impl Client {
     }
 
     pub(super) fn echo_service(&mut self) -> Result<()> {
+        #[cfg(ethernet_82574)]
+        if cfg(20)==0x82574 {
+            self.dialogue_pci()?;
+            return self.fermer_port()
+        }
         let mut session = Session::Ready;
         let mut tx = [0; FRAME];
         #[cfg(ethernet_82574)]

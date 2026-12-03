@@ -26,7 +26,7 @@ pub fn permitted_dns(a: Address) -> bool {
     a == Address::V4(SERVER4) || a == lab::GW4 || a == Address::V6(lab::v6(1, 2)) || a == lab::GW6
 }
 const LINKS: &[Mac] = &[ipv4::PEER_MAC, lab::GATEWAY_MAC, net_wire::BROADCAST, MCAST];
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Path {
     pub local: Address,
     pub remote: Address,

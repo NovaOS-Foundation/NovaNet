@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: MIT
+//! Garde commune au service Ethernet et au courtier du banc Q35 isolé.
+//! Les codecs sont ceux des services IP. Aucune délégation vers le réseau hôte.
+use super::{ipv4, net_wire, udp_wire};
+#[path = "auto_link.rs"]
+pub mod auto_link;
+#[path = "config_link.rs"]
+mod config_link;
+#[path = "tcp_wire.rs"]
+pub mod tcp_wire;
+
+pub fn admis(f: &[u8], tx: bool) -> bool {
+    use net_wire::{Address::V4, LAB, Packet};
+    if !(60..=1514).contains(&f.len()) {
+        return false;
+    }
+    let sens = if tx {
+        ipv4::Direction::Tx
+    } else {
+        ipv4::Direction::Rx
+    };
+    if let Some(v) = net_wire::decode(&LAB, f, sens) {
+        return v.remote == udp_wire::peer(matches!(v.remote, net_wire::Address::V6(_)))
+            && (tx || v.mac == ipv4::PEER_MAC)
+            && match v.packet {
+                Packet::Ask => tx,
+                Packet::Advert => !tx,
+                Packet::Echo(m) => {
+                    m.kind
+                        == if tx {
+                            ipv4::Kind::Request
+                        } else {
+                            ipv4::Kind::Reply
+                        }
+                }
+            };
+    }
+    if let Some(d) = udp_wire::decode(&LAB, f, sens) {
+        return d.local_port == udp_wire::LOCAL_PORTS[0];
+    }
+    if let Some((r, mac, _)) = tcp_wire::decode(&LAB, f, sens) {
+        return mac == ipv4::PEER_MAC && tcp_wire::lab_routes(tcp_wire::LAB_PORTS[0]).contains(&r);
+    }
+    let Some((p, _)) = auto_link::decode(f, tx) else {
+        return false;
+    };
+    match p.server {
+        67 => {
+            if tx {
+                p.local == V4([0; 4]) && p.remote == V4([255; 4])
+            } else {
+                p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4)
+            }
+        }
+        547 => true, // auto_link vérifie déjà les deux adresses lien-local et le groupe DHCP.
+        53 => {
+            p.port == 49168
+                && (p.local, p.remote)
+                    == if p.local == V4(LAB.v4) {
+                        (V4(LAB.v4), udp_wire::peer(false))
+                    } else {
+                        (net_wire::Address::V6(LAB.v6), udp_wire::peer(true))
+                    }
+        }
+        _ => false,
+    }
+}

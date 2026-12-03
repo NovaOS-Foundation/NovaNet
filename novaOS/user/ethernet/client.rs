@@ -18,10 +18,15 @@ mod udp_wire;
 #[cfg(ethernet_82574)]
 #[allow(dead_code)]
 mod udp_82574;
-#[cfg(ethernet_udp)]
+#[cfg(ethernet_82574)]
+#[allow(dead_code)]
+mod suite_82574;
+#[cfg(ethernet_82574)]
+mod dialogue_pci;
+#[cfg(any(ethernet_udp,ethernet_82574))]
 #[path="../../abi/udp.rs"]
 mod udp_ipc;
-#[cfg(ethernet_udp)]
+#[cfg(any(ethernet_udp,ethernet_82574))]
 mod udp_session;
 #[cfg(ethernet_udp)]
 mod udp_actor;
