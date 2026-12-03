@@ -100,6 +100,12 @@ impl Client {
         };
         #[cfg(not(ethernet_82574))]
         let donnees = b"NovaOS ICMP Echo!";
+        #[cfg(ethernet_82574)]
+        let udp=cfg(20)==17;
+        #[cfg(ethernet_82574)]
+        let len=if udp { udp_82574::demande(&donnees,&mut tx).ok_or(REFUSED)? }
+            else { session.request(0x4e56,1,&donnees,&mut tx).ok_or(REFUSED)? };
+        #[cfg(not(ethernet_82574))]
         let len = session
             .request(0x4e56, 1, &donnees[..], &mut tx)
             .ok_or(REFUSED)?;
@@ -141,7 +147,14 @@ impl Client {
             lot.recevoir(&self.c, entries, self.groupes, false)?;
             let mut release = [0; 96];
             for (i, d) in entries.chunks_exact(12).enumerate() {
-                match session.receive(lot.trame(i), &mut tx) {
+                #[cfg(ethernet_82574)]
+                let recu=if udp {
+                    if udp_82574::admis(lot.trame(i),ipv4::Direction::Rx,&donnees) { Received::Matched }
+                    else { Received::Invalid }
+                } else { session.receive(lot.trame(i), &mut tx) };
+                #[cfg(not(ethernet_82574))]
+                let recu=session.receive(lot.trame(i), &mut tx);
+                match recu {
                     Received::Matched => matched += 1,
                     Received::Answer(n) => {
                         ticket = ticket.checked_add(1).ok_or(LIMIT)?;

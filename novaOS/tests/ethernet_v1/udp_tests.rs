@@ -310,3 +310,30 @@ fn receive_only_starts_discovery_without_a_transmit_right() {
     run(&mut writer, bind(handle, FIRST_PORT + 1)).unwrap();
     assert!(writer.receive_peer().is_none());
 }
+
+#[path = "../../user/ethernet/udp_82574.rs"]
+mod udp_82574;
+
+#[test]
+fn pci_82574_lie_les_deux_sens_au_defi_et_a_la_paire_de_ports() {
+    let defi=[0xa5;16];
+    let mut tx=[0u8;60];
+    assert_eq!(udp_82574::demande(&defi,&mut tx),Some(60));
+    assert!(udp_82574::admis(&tx,ipv4::Direction::Tx,&defi));
+    assert!(!udp_82574::admis(&tx,ipv4::Direction::Rx,&defi));
+    assert!(!udp_82574::admis(&tx,ipv4::Direction::Tx,&[0x5a;16]));
+    let mut rx=tx;
+    rx[..6].copy_from_slice(&tx[6..12]);
+    rx[6..12].copy_from_slice(&tx[..6]);
+    rx[26..30].copy_from_slice(&tx[30..34]);
+    rx[30..34].copy_from_slice(&tx[26..30]);
+    rx[34..36].copy_from_slice(&tx[36..38]);
+    rx[36..38].copy_from_slice(&tx[34..36]);
+    assert!(udp_82574::admis(&rx,ipv4::Direction::Rx,&defi));
+    for n in [0,6,12,22,26,34,36,38,40,42,58] {
+        let mut f=rx; f[n]^=1;
+        assert!(!udp_82574::admis(&f,ipv4::Direction::Rx,&defi));
+    }
+    rx[40..42].fill(0);
+    assert!(!udp_82574::admis(&rx,ipv4::Direction::Rx,&defi));
+}

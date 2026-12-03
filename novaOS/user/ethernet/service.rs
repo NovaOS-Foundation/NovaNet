@@ -12,10 +12,15 @@ pub use ethernet::wire;
 #[cfg(ethernet_ipv4)]
 #[allow(dead_code)]
 mod ipv4;
-#[cfg(ethernet_socle)]
+#[cfg(any(ethernet_socle,ethernet_82574))]
+#[allow(dead_code)]
 mod net_wire;
-#[cfg(ethernet_udp)]
+#[cfg(any(ethernet_udp,ethernet_82574))]
+#[allow(dead_code)]
 mod udp_wire;
+#[cfg(ethernet_82574)]
+#[allow(dead_code)]
+mod udp_82574;
 #[cfg(ethernet_tcp)]
 mod tcp_wire;
 #[cfg(ethernet_config)]
@@ -389,7 +394,16 @@ impl Service {
                         tcp || udp || net_wire::decode(&net_wire::LAB,f,ipv4::Direction::Tx).is_some()
                     }
                     #[cfg(all(ethernet_ipv4,not(ethernet_socle)))]
-                    { ipv4::decode(f, ipv4::Direction::Tx).is_some() }
+                    {
+                        #[cfg(ethernet_82574)]
+                        if cfg(20)==17 {
+                            let mut defi=[0;16];
+                            defi[..8].copy_from_slice(&cfg(7).to_le_bytes());
+                            defi[8..].copy_from_slice(&(cfg(8)^cfg(19)).to_le_bytes());
+                            return udp_82574::admis(f,ipv4::Direction::Tx,&defi);
+                        }
+                        ipv4::decode(f, ipv4::Direction::Tx).is_some()
+                    }
                     #[cfg(not(ethernet_ipv4))]
                     { f[..6] == PAIR && f[6..12] == STATION && f[12..14] == [0x88, 0xb5] }
                 });

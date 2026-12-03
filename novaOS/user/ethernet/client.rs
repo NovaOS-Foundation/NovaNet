@@ -9,10 +9,15 @@ mod echo;
 #[cfg(ethernet_82574)]
 #[path="../../../components/shell/netctl_command.rs"]
 mod netctl;
-#[cfg(ethernet_socle)]
+#[cfg(any(ethernet_socle,ethernet_82574))]
+#[allow(dead_code)]
 mod net_wire;
-#[cfg(ethernet_udp)]
+#[cfg(any(ethernet_udp,ethernet_82574))]
+#[allow(dead_code)]
 mod udp_wire;
+#[cfg(ethernet_82574)]
+#[allow(dead_code)]
+mod udp_82574;
 #[cfg(ethernet_udp)]
 #[path="../../abi/udp.rs"]
 mod udp_ipc;
