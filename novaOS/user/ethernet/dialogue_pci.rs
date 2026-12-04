@@ -201,7 +201,6 @@ impl Lien<'_> {
     }
 
     fn bail(&mut self, v6: bool, renouveler: bool, relier: bool) -> Result<bool> {
-        use auto_link::*;
         let xid = alea::isn().ok_or(REFUSED)? & if v6 { 0xffffff } else { u32::MAX };
         let ancien = if renouveler {
             Some(self.actif(v6)?.selected)
@@ -215,31 +214,6 @@ impl Lien<'_> {
                     && (t >= self.baux.t2(v6).ok_or(REVOKED)?) == relier,
             )?;
         }
-        let chemin = if v6 {
-            Path {
-                local: Address::V6(LL),
-                remote: Address::V6(MULTI6),
-                mac: MCAST,
-                port: 546,
-                server: 547,
-            }
-        } else if let Some(a) = ancien {
-            Path {
-                local: a.address,
-                remote: Address::V4(if relier { [255; 4] } else { SERVER4 }),
-                mac: if relier { [255; 6] } else { PEER_MAC },
-                port: 68,
-                server: 67,
-            }
-        } else {
-            Path {
-                local: Address::V4([0; 4]),
-                remote: Address::V4([255; 4]),
-                mac: [255; 6],
-                port: 68,
-                server: 67,
-            }
-        };
         let mut choix = ancien;
         for offre in [true, false] {
             if offre && renouveler {
@@ -254,58 +228,19 @@ impl Lien<'_> {
             } else {
                 dhcp::Phase::Request
             };
-            let mut b = [0; 1024];
             let mut tx = [0; FRAME];
-            let n = if v6 {
-                dhcp::request6(phase, xid, choix, 0, &mut b)
-            } else {
-                dhcp::request4(phase, xid, choix, 0, &mut b)
-            }
-            .ok_or(REFUSED)?;
-            // Le bail du port admet la réponse unicast avant configuration.
-            // Demander ce mode au serveur (drapeau BOOTP BROADCAST à zéro).
-            if !v6 {
-                b[10] = 0;
-            }
-            let n = chemin.encode(&b[..n], &mut tx).ok_or(REFUSED)?;
+            let n = baux::requete(v6, phase, xid, choix, &mut tx).ok_or(REFUSED)?;
             let depart = heure()?;
             self.emettre(&tx[..n])?;
-            // Un seul serveur délégué, même à T2. Un retard ne peut
-            // prolonger l'ancien bail ni substituer un autre serveur.
+            // Le changement de serveur est réservé à T2. L'identifiant
+            // et la source doivent désigner la même délégation.
             let fin = depart.saturating_add(if renouveler && !relier { 2 } else { 4 });
             // Seul le silence sur le fil permet la transition à T2.
             // Une erreur IPC, même TIMED_OUT, reste une erreur du port.
             let Some(rep) = self.reponse(fin)? else {
                 return Ok(false);
             };
-            let (p, b) = auto_link::decode(rep, false).ok_or(REFUSED)?;
-            require(
-                p.server == chemin.server
-                    && p.port == chemin.port
-                    && p.mac == PEER_MAC
-                    && (p.local, p.remote)
-                        == if v6 {
-                            (Address::V6(LL), Address::V6(SERVER_LL))
-                        } else {
-                            (Address::V4(LAB.v4), Address::V4(SERVER4))
-                        },
-            )?;
-            let g = if v6 {
-                dhcp::reply6(b, xid, offre)
-            } else {
-                dhcp::reply4(b, xid, offre)
-            }
-            .ok_or(REFUSED)?;
-            require(
-                g.selected.address
-                    == if v6 {
-                        Address::V6(LAB.v6)
-                    } else {
-                        Address::V4(LAB.v4)
-                    }
-                    && g.dns.contains(&Some(udp_wire::peer(v6)))
-                    && choix.is_none_or(|c| c == g.selected),
-            )?;
+            let g = baux::reponse(v6, phase, xid, choix, rep).ok_or(DENIED)?;
             if !offre {
                 let t = heure()?;
                 require(t >= depart && t < fin)?;
@@ -328,6 +263,33 @@ impl Lien<'_> {
             choix = Some(g.selected);
         }
         Ok(true)
+    }
+
+    // Segment fermé avec un unique pair, qui vérifie aussi l'absence
+    // d'autre titulaire avant la seconde RA. Pas de DAD général sur LAN.
+    fn routeur(&mut self) -> Result<()> {
+        use suite_82574::routeur as r;
+        let mut tx = [0; 128];
+        let n = r::solliciter(&mut tx).ok_or(REFUSED)?;
+        let debut = heure()?;
+        let a = r::annonce(self.aller_retour(&tx[..n])?, debut).ok_or(DENIED)?;
+        require(a.chemin(heure()?).is_some())?;
+        let n = r::sonder(&mut tx).ok_or(REFUSED)?;
+        self.emettre(&tx[..n])?;
+        require(self.reponse(heure()?.saturating_add(2))?.is_none())?;
+        let n = r::solliciter(&mut tx).ok_or(REFUSED)?;
+        let t = heure()?;
+        let b = r::annonce(self.aller_retour(&tx[..n])?, t).ok_or(DENIED)?;
+        let t = heure()?;
+        require(t >= debut && a.chemin(t).is_some() && a.chemin(t) == b.chemin(t))?;
+        let defi = alea::isn().ok_or(REFUSED)?;
+        let n = r::emettre(b, t, defi, &mut tx).ok_or(REVOKED)?;
+        require(r::retour(b, heure()?, defi, self.aller_retour(&tx[..n])?))?;
+        require(b.chemin(heure()?).is_some())?;
+        let n = r::solliciter(&mut tx).ok_or(REFUSED)?;
+        let t = heure()?;
+        let retrait = r::annonce(self.aller_retour(&tx[..n])?, t).ok_or(DENIED)?;
+        require(retrait.chemin(heure()?).is_none())
     }
 
     fn resoudre(&mut self, v6: bool) -> Result<()> {
@@ -434,7 +396,12 @@ impl Client {
             lien.resoudre(v6)?;
             lien.tcp(v6)?;
         }
-        lien.flux()?;
+        let etendu = baux::serveur_pci(true, lien.actif(true)?.selected.server.bytes())
+            == Some(Address::V6(suite_82574::SECOURS6));
+        if etendu {
+            lien.routeur()?;
+        }
+        lien.flux(etendu)?;
         // Dernière sonde DNS pendant le bail. Consomme le crédit RX
         // encore offert par l'écoute avant la fermeture et le drainage.
         lien.resoudre(false)?;

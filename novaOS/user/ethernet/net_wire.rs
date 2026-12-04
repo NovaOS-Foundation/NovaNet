@@ -108,7 +108,7 @@ fn slice<const N: usize>(f: &[u8], i: usize) -> [u8; N] {
 }
 
 // IPv6 + pseudo-en-tête ICMPv6. Les appelants bornent la charge à la MTU.
-fn checksum6(s: V6, d: V6, body: &[u8]) -> u16 {
+pub(super) fn checksum6(s: V6, d: V6, body: &[u8]) -> u16 {
     fn add(b: &[u8]) -> u32 {
         let mut words = b.chunks_exact(2);
         let sum: u32 = words
@@ -280,7 +280,7 @@ pub(super) fn header6(f: &mut [u8], s: V6, d: V6, hop: u8, protocol:u8) {
     f[22..38].copy_from_slice(&s);
     f[38..54].copy_from_slice(&d);
 }
-fn finish6(f: &mut [u8], s: V6, d: V6) {
+pub(super) fn finish6(f: &mut [u8], s: V6, d: V6) {
     let c = checksum6(s, d, &f[54..]);
     f[56..58].copy_from_slice(&c.to_be_bytes());
 }

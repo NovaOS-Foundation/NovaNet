@@ -569,3 +569,93 @@ fn diffusion_t2_pci_uniquement_avec_ciaddr_et_options_du_bail() {
     }
     assert!(!accepte(&b[..299]));
 }
+
+#[test]
+fn relais_t2_uniquement_et_identite_serveur() {
+    let mut b = v4(123, 5, 1, 3, 2);
+    let i = b
+        .windows(6)
+        .position(|v| v == [54, 4, 192, 0, 2, 2])
+        .unwrap();
+    let mut a = dhcp::reply4(&b, 123, false).unwrap();
+    a.route = false;
+    b[i + 5] = 5;
+    assert!(dhcp::reply4(&b, 123, false).is_none());
+    let mut g = dhcp::reponse4(&b, 123, false, suite_82574::SECOURS4).unwrap();
+    g.route = false;
+    let mut l = baux_pci::Baux::default();
+    assert!(l.installer(false, a, 0, false));
+    assert!(!l.installer(false, g, u64::from(a.t1), true));
+    let t = l.t2(false).unwrap();
+    b[i + 5] = 7;
+    let mut etranger = dhcp::reponse4(&b, 123, false, [192, 0, 2, 7]).unwrap();
+    etranger.route = false;
+    assert!(!l.relier(false, etranger, t));
+    assert!(l.relier(false, g, t));
+    assert_eq!(l.actif(false), Some(g));
+    assert!(baux_pci::serveur_pci(true, b"autre").is_none());
+    assert_eq!(
+        baux_pci::serveur_pci(true, b"\x00\x02\x00\x00\x00\x09NovaOS-lab-B"),
+        Some(net_wire::Address::V6(suite_82574::SECOURS6))
+    );
+}
+
+#[test]
+fn annonce_routeur_bornee_et_expiration() {
+    use suite_82574::{
+        auto_link::{LL, SERVER_LL},
+        routeur as r,
+    };
+    let mut f = [0u8; 110];
+    f[..6].copy_from_slice(&ipv4::LOCAL_MAC);
+    f[6..12].copy_from_slice(&ipv4::PEER_MAC);
+    f[12..14].copy_from_slice(&[0x86, 0xdd]);
+    net_wire::header6(&mut f, SERVER_LL, LL, 255, 58);
+    f[54] = 134;
+    f[61] = 30;
+    f[70..72].copy_from_slice(&[1, 1]);
+    f[72..78].copy_from_slice(&ipv4::PEER_MAC);
+    f[78..82].copy_from_slice(&[3, 4, 64, 192]);
+    f[85] = 60;
+    f[89] = 20;
+    f[94..100].copy_from_slice(&[32, 1, 13, 184, 0, 48]);
+    let signer = |p: &mut [u8; 110]| {
+        p[56..58].fill(0);
+        net_wire::finish6(p, SERVER_LL, LL);
+    };
+    signer(&mut f);
+    let a = r::annonce(&f, 10).unwrap();
+    let mut tx = [0u8; 128];
+    assert!(a.chemin(9).is_none());
+    let n = r::emettre(a, 29, 42, &mut tx).unwrap();
+    assert!(suite_82574::admis(&tx[..n], true));
+    assert!(r::emettre(a, 30, 42, &mut tx).is_none());
+    for i in 0..f.len() {
+        assert!(r::annonce(&f[..i], 10).is_none());
+    }
+    for (i, v) in [
+        (21, 254),
+        (54, 135),
+        (71, 0),
+        (72, 0),
+        (79, 5),
+        (80, 63),
+        (81, 128),
+        (89, 61),
+        (99, 49),
+    ] {
+        let mut faux = f;
+        faux[i] = v;
+        signer(&mut faux);
+        assert!(r::annonce(&faux, 10).is_none(), "octet {i}");
+    }
+    f[61] = 0;
+    signer(&mut f);
+    assert!(r::annonce(&f, 10).unwrap().chemin(10).is_none());
+    f[57] ^= 1;
+    assert!(r::annonce(&f, 10).is_none());
+    let n = r::sonder(&mut tx).unwrap();
+    assert!(suite_82574::admis(&tx[..n], true));
+    let n = r::solliciter(&mut tx).unwrap();
+    assert!(suite_82574::admis(&tx[..n], true));
+}

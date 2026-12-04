@@ -388,3 +388,105 @@ fn filter_limits_each_delegated_tuple_and_rejects_invalid_options() {
         assert!(!tcp_wire::permitted(&frame[..n], ipv4::Direction::Tx));
     }
 }
+
+#[test]
+fn ecoute_partagee_quota_expiration_reprise_et_revocation() {
+    use tcp_session::ecoute::Ecoute;
+    let routes = [43100, 43101, 43102].map(|remote_port| Route {
+        remote_port,
+        ..route(true, 42102)
+    });
+    assert!(Ecoute::<64, 3>::new(&routes, 0).is_err());
+    let mut l = Ecoute::<64, 3>::new(&routes, 2).unwrap();
+    let mut m = msg(w::SOCKET, 0);
+    m.value = w::TX | w::RX;
+    let h = l.dispatch(1, &m, 0).unwrap().unwrap().handle;
+    assert!(l.dispatch(1, &m, 0).is_err());
+    let mut m = msg(w::BIND, h);
+    m.endpoint = Some(Endpoint {
+        ip: Ip::V6(LAB.v6),
+        port: 42102,
+    });
+    assert_eq!(l.dispatch(2, &m, 0).unwrap().unwrap().status, 0);
+    assert_eq!(
+        l.dispatch(3, &msg(w::LISTEN, h), 0)
+            .unwrap()
+            .unwrap()
+            .status,
+        0
+    );
+    let mut m = msg(w::WAIT, h);
+    m.value = w::ACCEPTABLE;
+    m.offset = 250;
+    assert!(l.dispatch(4, &m, 0).unwrap().is_none());
+    assert_eq!(l.wake(2).unwrap().1.status, runtime::TIMED_OUT as u8);
+    assert!(l.dispatch(5, &m, 2).unwrap().is_none());
+    for i in 0..2 {
+        l.input(routes[i], seg(99, 0, SYN, &[]), 2, &mut || Some(500));
+        assert_eq!(l.voies[i].stream.poll(2).unwrap().flags, SYN | ACK);
+        l.input(
+            routes[i],
+            seg(100, 501, ACK, &[65 + i as u8]),
+            2,
+            &mut || None,
+        );
+    }
+    assert_eq!(l.wake(2).unwrap().1.value, w::ACCEPTABLE);
+    l.input(routes[2], seg(99, 0, SYN, &[]), 2, &mut || panic!());
+    assert_eq!(l.satures, 1);
+    let a = l.dispatch(6, &msg(w::ACCEPT, h), 2).unwrap().unwrap();
+    let b = l.dispatch(7, &msg(w::ACCEPT, h), 2).unwrap().unwrap();
+    assert_ne!(a.handle, b.handle);
+    assert_eq!(
+        (a.endpoint.unwrap().port, b.endpoint.unwrap().port),
+        (43100, 43101)
+    );
+    for (i, c) in [a.handle, b.handle].into_iter().enumerate() {
+        let mut m = msg(w::RECV, c);
+        m.value = 32;
+        let r = l.dispatch(8 + i as u64, &m, 2).unwrap().unwrap();
+        assert_eq!((r.len, r.data[0]), (1, 65 + i as u8));
+    }
+    l.input(routes[0], seg(101, 501, RST, &[]), 3, &mut || None);
+    assert_eq!(
+        l.dispatch(10, &msg(w::CLOSE, a.handle), 3)
+            .unwrap()
+            .unwrap()
+            .status,
+        0
+    );
+    l.input(routes[0], seg(99, 0, SYN, &[]), 4, &mut || {
+        panic!("silence")
+    });
+    l.input(routes[2], seg(99, 0, SYN, &[]), 4, &mut || Some(1000));
+    assert_eq!(l.voies[2].stream.poll(4).unwrap().flags, SYN | ACK);
+    assert_eq!(
+        l.dispatch(11, &msg(w::STATUS, a.handle), 4)
+            .unwrap()
+            .unwrap()
+            .status,
+        runtime::REVOKED as u8
+    );
+    assert_eq!(
+        l.dispatch(12, &msg(w::STATUS, b.handle), 4)
+            .unwrap()
+            .unwrap()
+            .status,
+        0
+    );
+    assert_eq!(
+        l.dispatch(13, &msg(w::REVOKE, h), 4)
+            .unwrap()
+            .unwrap()
+            .status,
+        0
+    );
+    assert!(l.voies.iter().all(|v| v.departed && !v.has_socket()));
+    assert_eq!(
+        l.dispatch(14, &msg(w::STATUS, b.handle), 4)
+            .unwrap()
+            .unwrap()
+            .status,
+        runtime::REVOKED as u8
+    );
+}

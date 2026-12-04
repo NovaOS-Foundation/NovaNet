@@ -459,3 +459,6 @@ impl<'a, const N: usize> Lane<'a, N> {
         }
     }
 }
+
+#[path = "ecoute_pci.rs"]
+pub mod ecoute;

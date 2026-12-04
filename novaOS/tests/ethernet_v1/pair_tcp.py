@@ -17,11 +17,11 @@ def addresses(family):
     prefix = "192.0.2." if family == 4 else "2001:db8:1::"
     return tuple(ip_address(prefix + h).packed for h in ("1", "2"))
 
-def packet(v, port, seq, ack, flags, data=b"", window=480, *, ips=None, macs=None):
+def packet(v, port, seq, ack, flags, data=b"", window=480, *, ips=None, macs=None, source=43100):
     guest, peer = ips if ips is not None else addresses(v)
     local_mac, peer_mac = macs if macs is not None else (LOCAL, PEER)
     opts = b"\x02\x04\x01\xe0" if flags & SYN else b""
-    h = struct.pack("!HHIIBBHHH",43100,port,seq & MASK,ack & MASK,(5+len(opts)//4)<<4,flags,window,0,0)
+    h = struct.pack("!HHIIBBHHH",source,port,seq & MASK,ack & MASK,(5+len(opts)//4)<<4,flags,window,0,0)
     body = h + opts + data
     n=len(body)
     pseudo = peer+guest+(struct.pack("!BBH",0,6,n) if v==4 else struct.pack("!I3xB",n,6))
@@ -31,7 +31,7 @@ def packet(v, port, seq, ack, flags, data=b"", window=480, *, ips=None, macs=Non
         return (local_mac+peer_mac+b"\x08\x00"+h[:10]+struct.pack("!H",checksum(h))+h[12:]+body).ljust(60,b"\0")
     return local_mac+peer_mac+b"\x86\xdd"+struct.pack("!IHBB16s16s",6<<28,n,6,64,peer,guest)+body
 
-def parse(f):
+def parse(f, *, distant=43100):
     v=f[14]>>4
     if v==4 and f[12:14]==b"\x08\x00" and f[23]==6:
         end=14+int.from_bytes(f[16:18],"big")
@@ -47,7 +47,7 @@ def parse(f):
     pseudo=src+dst+(struct.pack("!BBH",0,6,n) if v==4 else struct.pack("!I3xB",n,6))
     if n<20 or checksum(pseudo+body):raise ValueError("checksum TCP")
     sport,dport,seq,ack,off,flags,win,_,urg=struct.unpack_from("!HHIIBBHHH",body)
-    if dport!=43100 or off&15 or not 20<=off//4<=n or urg:raise ValueError("en-tête TCP")
+    if dport!=distant or off&15 or not 20<=off//4<=n or urg:raise ValueError("en-tête TCP")
     return v,sport,seq,ack,flags,win,body[off//4:]
 
 class Flow:

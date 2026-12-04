@@ -9,6 +9,23 @@ mod config_link;
 #[path = "tcp_wire.rs"]
 pub mod tcp_wire;
 
+#[path = "routeur_pci.rs"]
+pub mod routeur;
+pub const SECOURS4: [u8; 4] = [192, 0, 2, 5];
+pub const SECOURS6: [u8; 16] = [0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5];
+
+pub fn decode_bail(f: &[u8], tx: bool) -> Option<(auto_link::Path, &[u8])> {
+    auto_link::decode(f, tx).or_else(|| auto_link::decoder_serveur(f, tx, SECOURS4, SECOURS6))
+}
+pub fn encoder_bail(p: auto_link::Path, b: &[u8], tx: &mut [u8]) -> Option<usize> {
+    p.encode(b, tx)
+        .or_else(|| p.encoder_serveur(b, tx, SECOURS4))
+}
+pub fn entrants() -> [tcp_wire::Route; 3] {
+    let r = tcp_wire::lab_routes(42102)[1];
+    [43100, 43101, 43102].map(|remote_port| tcp_wire::Route { remote_port, ..r })
+}
+
 pub fn admis(f: &[u8], tx: bool) -> bool {
     use net_wire::{Address::V4, LAB, Packet};
     if !(60..=1514).contains(&f.len()) {
@@ -19,6 +36,9 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
     } else {
         ipv4::Direction::Rx
     };
+    if routeur::admis(f, tx) {
+        return true;
+    }
     if let Some(v) = net_wire::decode(&LAB, f, sens) {
         return v.remote == udp_wire::peer(matches!(v.remote, net_wire::Address::V6(_)))
             && (tx || v.mac == ipv4::PEER_MAC)
@@ -41,16 +61,17 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
     if let Some((r, mac, _)) = tcp_wire::decode(&LAB, f, sens) {
         return mac == ipv4::PEER_MAC
             && (tcp_wire::lab_routes(tcp_wire::LAB_PORTS[0]).contains(&r)
-                || tcp_wire::lab_routes(tcp_wire::LAB_PORTS[1]).contains(&r));
+                || tcp_wire::lab_routes(tcp_wire::LAB_PORTS[1]).contains(&r)
+                || entrants().contains(&r));
     }
-    let Some((p, data)) = auto_link::decode(f, tx) else {
+    let Some((p, data)) = decode_bail(f, tx) else {
         return false;
     };
     match p.server {
         67 => {
             if tx {
                 (p.local == V4([0; 4]) && p.remote == V4([255; 4]))
-                    || (p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4))
+                    || (p.local == V4(LAB.v4) && [V4(auto_link::SERVER4),V4(SECOURS4)].contains(&p.remote))
                     // Seule extension TX du banc : DHCPREQUEST en rediffusion
                     // avec ciaddr local, sans adresse demandée ni identifiant serveur.
                     || (p.local==V4(LAB.v4) && p.remote==V4([255;4])
@@ -63,7 +84,7 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
                         && data[252..262]==[55,7,1,3,6,51,58,59,121,255]
                         && data[262..].iter().all(|x|*x==0))
             } else {
-                p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4)
+                p.local == V4(LAB.v4) && [V4(auto_link::SERVER4), V4(SECOURS4)].contains(&p.remote)
             }
         }
         547 => true, // auto_link vérifie déjà les deux adresses lien-local et le groupe DHCP.

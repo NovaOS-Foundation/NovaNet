@@ -35,7 +35,7 @@ pub struct Path {
     pub server: u16,
 }
 impl Path {
-    fn allowed(self, tx: bool, local_mac: Mac) -> bool {
+    fn permis(self, tx: bool, local_mac: Mac, serveur4: [u8; 4], serveur6: [u8; 16]) -> bool {
         use Address::{V4, V6};
         let station = local_mac == ipv4::LOCAL_MAC;
         match (self.local, self.remote, self.port, self.server) {
@@ -44,10 +44,10 @@ impl Path {
                     && ((r == [255; 4]
                         && self.mac == net_wire::BROADCAST
                         && (l == [0; 4] || local_address(V4(l))))
-                        || (r == SERVER4 && self.mac == ipv4::PEER_MAC && local_address(V4(l))))
+                        || (r == serveur4 && self.mac == ipv4::PEER_MAC && local_address(V4(l))))
             }
             (V4(l), V4(r), 68, 67) => {
-                r == SERVER4
+                r == serveur4
                     && self.mac == ipv4::PEER_MAC
                     && ((l == [255; 4] && local_mac == net_wire::BROADCAST)
                         || (local_address(V4(l)) && station))
@@ -58,7 +58,7 @@ impl Path {
                     && if tx {
                         r == MULTI6 && self.mac == MCAST
                     } else {
-                        r == SERVER_LL && self.mac == ipv4::PEER_MAC
+                        r == serveur6 && self.mac == ipv4::PEER_MAC
                     }
             }
             (l, r, p, 53) => {
@@ -84,7 +84,15 @@ impl Path {
         i
     }
     pub fn encode(self, data: &[u8], out: &mut [u8]) -> Option<usize> {
-        if !self.allowed(true, ipv4::LOCAL_MAC) {
+        self.encoder_serveur(data, out, SERVER4)
+    }
+    pub(super) fn encoder_serveur(
+        self,
+        data: &[u8],
+        out: &mut [u8],
+        serveur4: [u8; 4],
+    ) -> Option<usize> {
+        if !self.permis(true, ipv4::LOCAL_MAC, serveur4, SERVER_LL) {
             return None;
         }
         udp_wire::encode_via(
@@ -100,6 +108,14 @@ impl Path {
     }
 }
 pub fn decode(frame: &[u8], tx: bool) -> Option<(Path, &[u8])> {
+    decoder_serveur(frame, tx, SERVER4, SERVER_LL)
+}
+pub(super) fn decoder_serveur(
+    frame: &[u8],
+    tx: bool,
+    serveur4: [u8; 4],
+    serveur6: [u8; 16],
+) -> Option<(Path, &[u8])> {
     if !(60..=1514).contains(&frame.len()) {
         return None;
     }
@@ -128,7 +144,7 @@ pub fn decode(frame: &[u8], tx: bool) -> Option<(Path, &[u8])> {
                 port,
                 server,
             }
-            .allowed(tx, mac)
+            .permis(tx, mac, serveur4, serveur6)
         },
     )?;
     Some((

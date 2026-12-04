@@ -12,26 +12,38 @@ fn repondre(cle: usize, tag: u64, rep: w::Message) -> Result<()> {
     runtime::send_frame(cfg(cle + 1), tag, &bytes[..n], 0, false)
 }
 impl Lien<'_> {
-    pub(super) fn flux(&mut self) -> Result<()> {
+    pub(super) fn flux(&mut self, etendu: bool) -> Result<()> {
         let routes = tcp_wire::lab_routes(42102);
-        let mut l: [Lane<768>; 2] = core::array::from_fn(|i| {
-            Lane::new(
-                i as u16,
-                Grant {
-                    routes: core::slice::from_ref(&routes[i]),
-                    rights: w::RX | w::TX,
-                },
-            )
-        });
+        let entrantes = suite_82574::entrants();
+        let mut client = Lane::<768>::new(
+            0,
+            Grant {
+                routes: &routes[..1],
+                rights: w::RX | w::TX,
+            },
+        );
+        // Quota du banc. Trois tuples permettent d'observer le refus du
+        // troisième pendant que deux connexions indépendantes progressent.
+        let mut serveur =
+            tcp_session::ecoute::Ecoute::<768, 3>::new(&entrantes, if etendu { 2 } else { 1 })?;
         for cle in CANAUX {
-            runtime::send_frame(cfg(cle + 1), 1, b"TCP", 0, false)?;
+            runtime::send_frame(
+                cfg(cle + 1),
+                1,
+                if etendu && cle == CANAUX[1] {
+                    b"TCP+"
+                } else {
+                    b"TCP"
+                },
+                0,
+                false,
+            )?;
         }
         let mut fini = [false; 2];
         let mut premier = 0;
-        // Budget de veille du seul banc, y compris en cas d'horloge figée.
         for _ in 0..75000 {
             let interface = self.interface()?;
-            let veille = l.iter().all(|x| x.route.is_none());
+            let veille = client.route.is_none() && serveur.voies.iter().all(|v| v.route.is_none());
             for i in [premier, 1 - premier] {
                 if fini[i] {
                     continue;
@@ -40,26 +52,43 @@ impl Lien<'_> {
                 match receive_for(cfg(cle), if veille { 8 } else { 1 }) {
                     Ok(r) => {
                         self.actif(i == 1)?;
-                        require(r.kind == 1 && l[i].ticket(r.tag))?;
+                        require(r.kind == 1)?;
                         let m = w::Message::decode_for(&r.payload[..r.len as usize], w::MAGIC)
                             .ok_or(BAD_ARGUMENT)?;
-                        if let Some(rep) = l[i].dispatch(&m, heure()?, &mut alea::isn) {
+                        let rep = if i == 0 {
+                            require(client.ticket(r.tag))?;
+                            client.dispatch(&m, heure()?, &mut alea::isn)
+                        } else {
+                            serveur.dispatch(r.tag, &m, heure()?)?
+                        };
+                        if let Some(rep) = rep {
                             fini[i] = rep.status == 0
                                 && matches!(m.op, w::CLOSE | w::REVOKE)
-                                && !l[i].has_socket();
+                                && if i == 0 {
+                                    !client.has_socket()
+                                } else {
+                                    serveur.voies.iter().all(|v| !v.has_socket())
+                                };
                             repondre(cle, r.tag, rep)?;
                         }
                     }
                     Err(TIMED_OUT) => (),
                     Err(e) => return Err(e),
                 }
-                if let Some(route) = l[i].route {
+            }
+            premier = 1 - premier;
+            for (i, v) in
+                core::iter::once((0, &mut client)).chain(serveur.voies.iter_mut().map(|v| (1, v)))
+            {
+                v.reap(heure()?);
+                if let Some(route) = v.route {
                     require(
                         !fini[i]
-                            && route == routes[i]
+                            && (route == routes[i]
+                                || (etendu && i == 1 && entrantes.contains(&route)))
                             && route.local == self.actif(i == 1)?.selected.address,
                     )?;
-                    if let Some(s) = l[i].stream.poll(heure()?) {
+                    if let Some(s) = v.stream.poll(heure()?) {
                         let mut tx = [0; FRAME];
                         let n = tcp_wire::encode(&interface, route, PEER_MAC, s, &mut tx)
                             .ok_or(DENIED)?;
@@ -67,8 +96,8 @@ impl Lien<'_> {
                     }
                 }
             }
-            premier = 1 - premier;
             if fini == [true; 2] {
+                require(!etendu || serveur.satures > 0)?;
                 return Ok(());
             }
             if let Some(n) = self.disponible()? {
@@ -78,15 +107,22 @@ impl Lien<'_> {
                 require(
                     !fini[j]
                         && mac == PEER_MAC
-                        && r == routes[j]
+                        && (r == routes[j] || (etendu && j == 1 && entrantes.contains(&r)))
                         && r.local == self.actif(j == 1)?.selected.address,
                 )?;
                 let (_, _, s) =
                     tcp_wire::decode(&interface, &self.rx[..n], Direction::Rx).ok_or(REFUSED)?;
-                l[j].input(r, s, heure()?, &mut alea::isn);
+                if j == 0 {
+                    client.input(r, s, heure()?, &mut alea::isn);
+                } else {
+                    serveur.input(r, s, heure()?, &mut alea::isn);
+                }
             }
-            for i in 0..2 {
-                if let Some((tag, rep)) = l[i].wake(heure()?) {
+            for (i, reveil) in [client.wake(heure()?), serveur.wake(heure()?)]
+                .into_iter()
+                .enumerate()
+            {
+                if let Some((tag, rep)) = reveil {
                     self.actif(i == 1)?;
                     repondre(CANAUX[i], tag, rep)?;
                 }

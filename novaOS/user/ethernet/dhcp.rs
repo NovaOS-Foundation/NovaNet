@@ -34,7 +34,7 @@ impl ServerId {
             len: raw.len() as u8,
         })
     }
-    fn bytes(&self) -> &[u8] {
+    pub(super) fn bytes(&self) -> &[u8] {
         &self.bytes[..usize::from(self.len)]
     }
 }
@@ -141,7 +141,7 @@ fn number(b: &[u8]) -> Option<u32> {
 // Une seule passe vérifie les bornes, la terminaison et l’unicité des options.
 struct Options4<'a>(&'a [u8]);
 impl<'a> Options4<'a> {
-    fn parse(b: &'a [u8], xid: u32) -> Option<Self> {
+    fn parse(b: &'a [u8], xid: u32, serveur:[u8;4]) -> Option<Self> {
         if b.len() < 241
             || b[..4] != [2, 1, 6, 0]
             || number(&b[4..8])? != xid
@@ -177,7 +177,7 @@ impl<'a> Options4<'a> {
             p += n;
         }
         let opts = Self(&b[240..p - 1]);
-        if opts.get(54)? != SERVER4 || opts.get(52).is_some() {
+        if opts.get(54)? != serveur || opts.get(52).is_some() {
             return None;
         }
         if let Some(client) = opts.get(61) {
@@ -205,10 +205,13 @@ impl<'a> Options4<'a> {
     }
 }
 pub fn nak4(b: &[u8], xid: u32) -> bool {
-    Options4::parse(b, xid).is_some_and(|o| o.get(53) == Some(&[6]) && b[16..20] == [0; 4])
+    Options4::parse(b, xid,SERVER4).is_some_and(|o| o.get(53) == Some(&[6]) && b[16..20] == [0; 4])
 }
 pub fn reply4(b: &[u8], xid: u32, offer: bool) -> Option<Grant> {
-    let opts = Options4::parse(b, xid)?;
+    reponse4(b,xid,offer,SERVER4)
+}
+pub(super) fn reponse4(b:&[u8],xid:u32,offer:bool,serveur:[u8;4])->Option<Grant>{
+    let opts = Options4::parse(b, xid,serveur)?;
     let address = Address::V4(b[16..20].try_into().ok()?);
     if !local_address(address) {
         return None;
