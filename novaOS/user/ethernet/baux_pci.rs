@@ -26,7 +26,17 @@ impl Baux {
         true
     }
     pub fn installer(&mut self, v6: bool, g: Grant, t: u64, renouveler: bool) -> bool {
-        if !self.actualiser(t) {
+        self.appliquer(v6, g, t, renouveler, false)
+    }
+    pub fn relier(&mut self, v6: bool, g: Grant, t: u64) -> bool {
+        self.appliquer(v6, g, t, true, true)
+    }
+    pub fn t2(&self, v6: bool) -> Option<u64> {
+        let (g, s) = self.actifs[usize::from(v6)]?;
+        s.checked_add(u64::from(g.t2))
+    }
+    fn appliquer(&mut self, v6: bool, g: Grant, t: u64, renouveler: bool, rebind: bool) -> bool {
+        if !self.actualiser(t) || t.checked_add(u64::from(g.valid)).is_none() {
             return false;
         }
         let local = if v6 {
@@ -44,7 +54,9 @@ impl Baux {
         let slot = &mut self.actifs[usize::from(v6)];
         if slot.is_some() != renouveler
             || slot.is_some_and(|(a, s)| {
-                a.selected != g.selected || t - s < u64::from(a.t1) || t - s >= u64::from(a.t2)
+                a.selected != g.selected
+                    || t - s < u64::from(a.t1)
+                    || (t - s >= u64::from(a.t2)) != rebind
             })
         {
             return false;

@@ -43,7 +43,7 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
             && (tcp_wire::lab_routes(tcp_wire::LAB_PORTS[0]).contains(&r)
                 || tcp_wire::lab_routes(tcp_wire::LAB_PORTS[1]).contains(&r));
     }
-    let Some((p, _)) = auto_link::decode(f, tx) else {
+    let Some((p, data)) = auto_link::decode(f, tx) else {
         return false;
     };
     match p.server {
@@ -51,6 +51,17 @@ pub fn admis(f: &[u8], tx: bool) -> bool {
             if tx {
                 (p.local == V4([0; 4]) && p.remote == V4([255; 4]))
                     || (p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4))
+                    // Seule extension TX du banc : DHCPREQUEST en rediffusion
+                    // avec ciaddr local, sans adresse demandée ni identifiant serveur.
+                    || (p.local==V4(LAB.v4) && p.remote==V4([255;4])
+                        && data.len()==300 && data[..4]==[1,1,6,0]
+                        && data[10..12]==[0;2] && data[12..16]==LAB.v4
+                        && data[16..28]==[0;12] && data[28..34]==ipv4::LOCAL_MAC
+                        && data[34..236].iter().all(|x|*x==0)
+                        && data[236..246]==[99,130,83,99,53,1,3,61,7,1]
+                        && data[246..252]==ipv4::LOCAL_MAC
+                        && data[252..262]==[55,7,1,3,6,51,58,59,121,255]
+                        && data[262..].iter().all(|x|*x==0))
             } else {
                 p.local == V4(LAB.v4) && p.remote == V4(auto_link::SERVER4)
             }

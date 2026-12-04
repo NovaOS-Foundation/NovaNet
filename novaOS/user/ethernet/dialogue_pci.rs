@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Qualification sur un port Ethernet v1. Une seule requête en vol, délai
+//! Qualification sur un port Ethernet v1. Crédits TX et RX indépendants, délai
 //! borné, copie de la réponse avant restitution du crédit RX. Aucun accès PCI.
 use super::*;
 use ipv4::{Direction, PEER_MAC};
@@ -31,11 +31,11 @@ fn heure() -> Result<u64> {
 }
 fn attendre(t: u64) -> Result<()> {
     let debut = heure()?;
-    require(t <= debut.saturating_add(30))?;
+    require(t <= debut.saturating_add(240))?;
     // Les deux applications attendent une réponse aux trois frontières
     // temporisées du banc. Une nouvelle requête ici invalide le scénario.
     // Attente IPC bornée, même si l'horloge civile cesse d'avancer.
-    for _ in 0..320 {
+    for _ in 0..2600 {
         let n = heure()?;
         require(n >= debut)?;
         if n >= t {
@@ -68,31 +68,54 @@ impl Lien<'_> {
         };
         Ok(net_wire::Interface { v4, v6, ..LAB })
     }
-    fn aller_retour(&mut self, tx: &[u8]) -> Result<&[u8]> {
+    fn emettre(&mut self, tx: &[u8]) -> Result<()> {
         require(suite_82574::admis(tx, true))?;
         self.ticket = self.ticket.checked_add(1).ok_or(LIMIT)?;
         let c = &mut self.client;
         require(c.soumettre_trame(self.ticket, tx)?.payload[6] == 1)?;
         c.confirmer_tx(self.ticket)?;
-        for _ in 0..10000 {
-            let r = c.ctrl(wire::RX, 0, &[])?;
-            require(r.payload[6] == 1)?;
-            if r.len == 32 {
-                continue;
-            }
-            require(r.len == 44)?;
-            let mut desc: [u8; 12] = r.payload[32..44].try_into().unwrap();
-            let mut lot = Trames::vide();
-            lot.recevoir(&c.c, &desc, c.groupes, false)?;
-            let f = lot.trame(0);
-            let n = f.len();
-            self.rx[..n].copy_from_slice(f);
-            desc[2..4].fill(0);
-            require(c.ctrl(wire::RELEASE, 1, &desc)?.len == 32)?;
-            require(suite_82574::admis(&self.rx[..n], false))?;
-            return Ok(&self.rx[..n]);
+        Ok(())
+    }
+    fn disponible(&mut self) -> Result<Option<usize>> {
+        let c = &mut self.client;
+        let r = c.ctrl(wire::RX, 0, &[])?;
+        require(r.payload[6] == 1)?;
+        if r.len == 32 {
+            return Ok(None);
         }
-        Err(TIMED_OUT)
+        require(r.len == 44)?;
+        let mut desc: [u8; 12] = r.payload[32..44].try_into().unwrap();
+        let mut lot = Trames::vide();
+        lot.recevoir(&c.c, &desc, c.groupes, false)?;
+        let f = lot.trame(0);
+        let n = f.len();
+        self.rx[..n].copy_from_slice(f);
+        desc[2..4].fill(0);
+        require(c.ctrl(wire::RELEASE, 1, &desc)?.len == 32)?;
+        require(suite_82574::admis(&self.rx[..n], false))?;
+        Ok(Some(n))
+    }
+    fn aller_retour(&mut self, tx: &[u8]) -> Result<&[u8]> {
+        self.emettre(tx)?;
+        self.reponse(heure()?.saturating_add(4))?.ok_or(TIMED_OUT)
+    }
+    fn reponse(&mut self, fin: u64) -> Result<Option<&[u8]>> {
+        for _ in 0..10000 {
+            if heure()? >= fin {
+                break;
+            }
+            if let Some(n) = self.disponible()? {
+                return Ok(Some(&self.rx[..n]));
+            }
+            if !matches!(receive_for(cfg(82), 1), Err(TIMED_OUT)) {
+                return Err(REFUSED);
+            }
+        }
+        if heure()? >= fin {
+            Ok(None)
+        } else {
+            Err(TIMED_OUT)
+        }
     }
     fn voisin(&mut self, v6: bool) -> Result<()> {
         let interface = self.interface()?;
@@ -177,7 +200,7 @@ impl Lien<'_> {
         }
     }
 
-    fn bail(&mut self, v6: bool, renouveler: bool) -> Result<()> {
+    fn bail(&mut self, v6: bool, renouveler: bool, relier: bool) -> Result<bool> {
         use auto_link::*;
         let xid = alea::isn().ok_or(REFUSED)? & if v6 { 0xffffff } else { u32::MAX };
         let ancien = if renouveler {
@@ -185,6 +208,13 @@ impl Lien<'_> {
         } else {
             None
         };
+        if renouveler {
+            let t = heure()?;
+            require(
+                t >= self.baux.echeance(v6, false).ok_or(REVOKED)?
+                    && (t >= self.baux.t2(v6).ok_or(REVOKED)?) == relier,
+            )?;
+        }
         let chemin = if v6 {
             Path {
                 local: Address::V6(LL),
@@ -196,8 +226,8 @@ impl Lien<'_> {
         } else if let Some(a) = ancien {
             Path {
                 local: a.address,
-                remote: Address::V4(SERVER4),
-                mac: PEER_MAC,
+                remote: Address::V4(if relier { [255; 4] } else { SERVER4 }),
+                mac: if relier { [255; 6] } else { PEER_MAC },
                 port: 68,
                 server: 67,
             }
@@ -215,7 +245,9 @@ impl Lien<'_> {
             if offre && renouveler {
                 continue;
             }
-            let phase = if renouveler {
+            let phase = if relier {
+                dhcp::Phase::Rebind
+            } else if renouveler {
                 dhcp::Phase::Renew
             } else if offre {
                 dhcp::Phase::Discover
@@ -236,7 +268,17 @@ impl Lien<'_> {
                 b[10] = 0;
             }
             let n = chemin.encode(&b[..n], &mut tx).ok_or(REFUSED)?;
-            let (p, b) = auto_link::decode(self.aller_retour(&tx[..n])?, false).ok_or(REFUSED)?;
+            let depart = heure()?;
+            self.emettre(&tx[..n])?;
+            // Un seul serveur délégué, même à T2. Un retard ne peut
+            // prolonger l'ancien bail ni substituer un autre serveur.
+            let fin = depart.saturating_add(if renouveler && !relier { 2 } else { 4 });
+            // Seul le silence sur le fil permet la transition à T2.
+            // Une erreur IPC, même TIMED_OUT, reste une erreur du port.
+            let Some(rep) = self.reponse(fin)? else {
+                return Ok(false);
+            };
+            let (p, b) = auto_link::decode(rep, false).ok_or(REFUSED)?;
             require(
                 p.server == chemin.server
                     && p.port == chemin.port
@@ -265,11 +307,27 @@ impl Lien<'_> {
                     && choix.is_none_or(|c| c == g.selected),
             )?;
             if !offre {
-                require(self.baux.installer(v6, g, heure()?, renouveler))?;
+                let t = heure()?;
+                require(t >= depart && t < fin)?;
+                if renouveler {
+                    let limite = if relier {
+                        self.baux.echeance(v6, true)
+                    } else {
+                        self.baux.t2(v6)
+                    };
+                    require(t < limite.ok_or(REVOKED)?)?;
+                }
+                // Compter depuis l'émission et non la réception tardive.
+                require(if relier {
+                    self.baux.relier(v6, g, depart)
+                } else {
+                    self.baux.installer(v6, g, depart, renouveler)
+                })?;
+                require(self.actif(v6)? == g)?;
             }
             choix = Some(g.selected);
         }
-        Ok(())
+        Ok(true)
     }
 
     fn resoudre(&mut self, v6: bool) -> Result<()> {
@@ -350,11 +408,22 @@ impl Client {
             baux: Default::default(),
         };
         for v6 in [false, true] {
-            lien.bail(v6, false)?;
+            require(lien.bail(v6, false, false)?)?;
         }
         for v6 in [false, true] {
             attendre(lien.baux.echeance(v6, false).ok_or(REFUSED)?)?;
-            lien.bail(v6, true)?;
+            require(lien.bail(v6, true, false)?)?;
+        }
+        let mut sans_reponse = [false; 2];
+        for v6 in [false, true] {
+            attendre(lien.baux.echeance(v6, false).ok_or(REVOKED)?)?;
+            sans_reponse[usize::from(v6)] = !lien.bail(v6, true, false)?;
+        }
+        for v6 in [false, true] {
+            if sans_reponse[usize::from(v6)] {
+                attendre(lien.baux.t2(v6).ok_or(REVOKED)?)?;
+                require(lien.bail(v6, true, true)?)?;
+            }
         }
         for v6 in [false, true] {
             lien.voisin(v6)?;
@@ -366,6 +435,10 @@ impl Client {
             lien.tcp(v6)?;
         }
         lien.flux()?;
+        // Dernière sonde DNS pendant le bail. Consomme le crédit RX
+        // encore offert par l'écoute avant la fermeture et le drainage.
+        lien.resoudre(false)?;
+        lien.client.fermer_port()?;
         for v6 in [false, true] {
             if let Some(t) = lien.baux.echeance(v6, true) {
                 attendre(t)?;

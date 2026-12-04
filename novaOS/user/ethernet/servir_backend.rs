@@ -1,6 +1,7 @@
 //! Dialogue privé Ethernet v1 partagé par les adaptateurs sur copies CPU.
 use crate::{backend::*, canal::*, runtime::*};
 pub trait Backend {
+    fn maximum_rx(&self) -> usize { CREDITS }
     /// Échantillon du PHY à l'ouverture. Zéro si le pilote n'en fournit pas.
     fn lien_ouverture(&self)->u64 {0}
     fn preparer(&mut self, coupon: usize, frame: &[u8]) -> Result<()>;
@@ -78,7 +79,7 @@ pub fn servir<B: Backend>(lien: Canal, ouvrir: impl FnOnce() -> Result<B>) -> Re
                 let mut lot = Trames::vide();
                 let mut longueurs = [0u32; CREDITS];
                 let mut count = 0;
-                for entree in &mut longueurs[..(arg & 255) as usize] {
+                for entree in &mut longueurs[..((arg & 255) as usize).min(port.maximum_rx())] {
                     let Some(n) = port.recevoir(&mut frame)? else {
                         break;
                     };

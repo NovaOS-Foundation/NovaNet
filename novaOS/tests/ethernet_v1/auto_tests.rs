@@ -515,3 +515,57 @@ fn attribution_renouvellement_expiration_et_recul_horloge_pci() {
     assert!(!b.actualiser(15));
     assert!(b.actif(true).is_none());
 }
+
+#[test]
+fn t2_sans_elargir_le_serveur_ni_prolonger_un_bail_expire() {
+    let mut g = dhcp::reply6(&v6(), 0x010203, false).unwrap();
+    g.selected.address = net_wire::Address::V6(net_wire::LAB.v6);
+    g.dns = [Some(udp_wire::peer(true)), None];
+    let mut b = baux_pci::Baux::default();
+    assert!(b.installer(true, g, 0, false));
+    let t = b.t2(true).unwrap();
+    assert!(!b.relier(true, g, t - 1));
+    assert!(!b.installer(true, g, t, true));
+    let mut autre = g;
+    autre.dns = [None; 2];
+    assert!(!b.relier(true, autre, t));
+    assert!(b.relier(true, g, t));
+    assert!(!b.relier(true, g, t + u64::from(g.preferred)));
+    assert!(b.actif(true).is_none());
+    assert!(!b.installer(true, g, u64::MAX, false));
+}
+
+#[path = "../../user/ethernet/suite_82574.rs"]
+mod suite_82574;
+
+#[test]
+fn diffusion_t2_pci_uniquement_avec_ciaddr_et_options_du_bail() {
+    use net_wire::{Address::V4, LAB};
+    let mut g = dhcp::reply4(&v4(42, 5, 1, 3, 2), 42, false).unwrap();
+    g.selected.address = V4(LAB.v4);
+    let chemin = auto_link::Path {
+        local: g.selected.address,
+        remote: V4([255; 4]),
+        mac: [255; 6],
+        port: 68,
+        server: 67,
+    };
+    let accepte = |b: &[u8]| {
+        let mut trame = [0; 1514];
+        let n = chemin.encode(b, &mut trame).unwrap();
+        suite_82574::admis(&trame[..n], true)
+    };
+    let mut b = [0; 300];
+    assert_eq!(
+        dhcp::request4(dhcp::Phase::Rebind, 42, Some(g.selected), 0, &mut b),
+        Some(300)
+    );
+    assert!(accepte(&b));
+    // Le codec recalcule à chaque fois les checksums IP et UDP.
+    for i in (0..300).filter(|i| !(4..10).contains(i)) {
+        let mut autre = b;
+        autre[i] ^= 1;
+        assert!(!accepte(&autre), "octet {i}");
+    }
+    assert!(!accepte(&b[..299]));
+}
