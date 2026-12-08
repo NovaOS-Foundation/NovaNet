@@ -1,0 +1,506 @@
+{
+  "novaOS/LICENSE": {
+    "blob": "310b65a882da6d496a5ebf496459023c9a3183e4",
+    "bytes": 1066,
+    "mode": "100644",
+    "role": "notice",
+    "sha256": "1134998247160f8e550e00d45ff2f4fad6a3d528418e761698223c31a6f9648d"
+  },
+  "novaOS/tests/ethernet_v1/auto_tests.rs": {
+    "blob": "29aeab96a2581fefb59dea0d234b0db9781499ee",
+    "bytes": 22982,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "5c09c3184b41b728995faf20c77fda453977bc6cbb774bf59db5b315557c30bc"
+  },
+  "novaOS/tests/ethernet_v1/bench.rs": {
+    "blob": "1869cb0ace7dd9d443f5ae17a5e2b2db102c4090",
+    "bytes": 5027,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "4655e290ce97b017dd5992a1df57818c671b0a71b21309c33c77103c1b267472"
+  },
+  "novaOS/tests/ethernet_v1/config_tests.rs": {
+    "blob": "0f2ccd6d5dcac58db02d198701fa0778e3f0625c",
+    "bytes": 10639,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "65d43aa6f2e1dc41fe1c91ca2659cbc1debde66c83c09a59c29d3fcfbe8a7839"
+  },
+  "novaOS/tests/ethernet_v1/ipv4.rs": {
+    "blob": "e4cf08fa2bb84c99408bb52b82e3b93ee6e049a3",
+    "bytes": 5473,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "54e116f5f1a19f98e77627f75420bde8ec8594100ff9964e2d053447b07ecf35"
+  },
+  "novaOS/tests/ethernet_v1/lib.rs": {
+    "blob": "c00f3093960443dd7e6e6379386f47ec64620170",
+    "bytes": 20416,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "c9a575e609d2d0acfa141671a00b1f3a0fe508217ab6c816a47441df69ea55e4"
+  },
+  "novaOS/tests/ethernet_v1/pair_config.py": {
+    "blob": "e9e673067ccc8cfd7fa1da4e2d6b873410e55575",
+    "bytes": 7467,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "055deadf7d480487f897aa1020e45035619e2345f48a7f7874b9c688a2f96ef6"
+  },
+  "novaOS/tests/ethernet_v1/pair_ipv4.py": {
+    "blob": "5cfb6f4541eccc67e03c1782ca333f3b1aca5234",
+    "bytes": 11347,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "8da070510c157be4781ea891f7adf31e1a8b0f6cb7f22be15138a38430e001db"
+  },
+  "novaOS/tests/ethernet_v1/pair_socle.py": {
+    "blob": "91d14e5ae11227153706a91a7fff1d0586d334ed",
+    "bytes": 5991,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "014461d8d992add6aa4e5d7aff19592a3ac98db28747c4130688aee227c90578"
+  },
+  "novaOS/tests/ethernet_v1/pair_tcp.py": {
+    "blob": "fcfcb3e88181d5419bdbc1a64ed0f75cbba6033c",
+    "bytes": 12221,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "ec11c2e571cae83acb40540091e7e124db100e9e771dc091f6a9de27deeebce4"
+  },
+  "novaOS/tests/ethernet_v1/pair_udp.py": {
+    "blob": "d050839eccd355397edbd3a65c10d418ea092bd3",
+    "bytes": 7788,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "6fc36deeb41368e0efcc7badd3f89fb2882f54967814c303eeef165e403434dd"
+  },
+  "novaOS/tests/ethernet_v1/protocol.rs": {
+    "blob": "3ff09a0f2c3e360f32708347916eda2d76d8c3d9",
+    "bytes": 11863,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "c8d09ec193e008ce10c7c595c29aef2687938079e5e3e421394bbc2df122b04a"
+  },
+  "novaOS/tests/ethernet_v1/relire_auto.py": {
+    "blob": "b9ff2b68f4917adb0f3770eefa7c4360b5879e3c",
+    "bytes": 9725,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "b1bbac7782f1713443ee4561bde61b7277c63a50f423fbabf83c430cf49f88ec"
+  },
+  "novaOS/tests/ethernet_v1/relire_config.py": {
+    "blob": "ed96c9f6c1266e0b0f16c7158b0ab1d7d278d7ca",
+    "bytes": 6850,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "84ab7c6b0a1ee5b62e81c103e60ac672911f54080250fba5d66285801d510b06"
+  },
+  "novaOS/tests/ethernet_v1/relire_ipv4.py": {
+    "blob": "7eeadde1700dd96628420a15c3c2eeb4392e52ac",
+    "bytes": 5069,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "4ddfcc38182cde19d8d8f0aa4931f14441a066f936e5a317fd280adccdf55a24"
+  },
+  "novaOS/tests/ethernet_v1/relire_socle.py": {
+    "blob": "1f2e984ca8809960d8acb87f2bf0c1f6afec8905",
+    "bytes": 5871,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "0aaa1b89121e9433733c69a850f806419002bc3fe827c6a7ec3c689074b31396"
+  },
+  "novaOS/tests/ethernet_v1/relire_tcp.py": {
+    "blob": "f852c7a096877a7a470c32b8992794544f99895c",
+    "bytes": 6177,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "2c95dbf470b6014b50c26026f74e00320fa3e4ebbf577b819a86ff04a78b908a"
+  },
+  "novaOS/tests/ethernet_v1/relire_udp.py": {
+    "blob": "ac73c063ecf088f1f63512e33e6e1de28637e4d6",
+    "bytes": 4343,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "2e6af291321f2a405f4036feb62ea0d6747e6de24fe6cca9099120c31a3dba41"
+  },
+  "novaOS/tests/ethernet_v1/socle.rs": {
+    "blob": "119bd5f4fa3df0f221bdc69fd220e812d747d28a",
+    "bytes": 9613,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "b40e10d66694bb498f3d5ef9b062077c6aa52595f5f86616859e5aeb2c7a785c"
+  },
+  "novaOS/tests/ethernet_v1/tcp_host.py": {
+    "blob": "831a75bb1c12d453f280c93fc8f36a90dce8fcda",
+    "bytes": 1968,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "0789b1438d3a20e7c394de6db0d563b41f312c3722b37c02f77a2b52393950b9"
+  },
+  "novaOS/tests/ethernet_v1/tcp_host.rs": {
+    "blob": "c01136225e6222463165e8d7e8573120e8ce30d6",
+    "bytes": 10491,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "e417f931071a07e847b49c4accb0b9be303a8e2674998653214694e5ee5b7eb4"
+  },
+  "novaOS/tests/ethernet_v1/tcp_interop.rs": {
+    "blob": "e3d445623cae801de878425ad9a866cff148a854",
+    "bytes": 4450,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "7ae6da00603615bf1eb423c3e1aaf77354d4e52cc7a48a5d96ba448662a34e3a"
+  },
+  "novaOS/tests/ethernet_v1/tcp_slirp.c": {
+    "blob": "0d4a607810192685e97a7ef6b3e5e4c6f03b63c9",
+    "bytes": 3767,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "185b78ea734ae511f5082b645cb1f01f9235a8c6ddf8d85bcaa3352654d07e33"
+  },
+  "novaOS/tests/ethernet_v1/tcp_tests.rs": {
+    "blob": "a2ed0d7426be2394803ec8ba2de4f7c514cc6d58",
+    "bytes": 16409,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "d1522c083a75d8dcd8aa640ec43171ab09e9aa07d7dd7dcdd428eb709bc3d7c5"
+  },
+  "novaOS/tests/ethernet_v1/tests.rs": {
+    "blob": "b2edfceae6b17dc57c5c94c315ba53f808fbbb8e",
+    "bytes": 22754,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "e2530f1e78d5558e035f2b2c6c834520c18a92f3b98fb4d47c7bbeb7bdb1e7e1"
+  },
+  "novaOS/tests/ethernet_v1/transport.rs": {
+    "blob": "94bc99f902188bd7a4b6d1360f66fecb216bef5f",
+    "bytes": 8370,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "2fe15500f44914c1f257342ef1ec01ca0868a1bfcc1c2a696fd1ec7fd8825697"
+  },
+  "novaOS/tests/ethernet_v1/udp_tests.rs": {
+    "blob": "b32c04eb798978c4ce32e1632ea31225e15a702e",
+    "bytes": 11437,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "bd9c3d04c5321e10ca23494c70ebfd423874bbcddc70ee8cd1dd85f6450476a8"
+  },
+  "novaOS/tests/ethernet_v1/usage_darwin.c": {
+    "blob": "4f16745b3965fe09146e10e494a2ababf8422861",
+    "bytes": 829,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "ea5d1d8a8a6d6bda35b854fbedc665198cbc84dd48b889c533251c04b01985cc"
+  },
+  "novaOS/tests/ethernet_v1/vecteurs.bin": {
+    "blob": "12cc89961a47d00d7644e2bd77e51de28f46414f",
+    "bytes": 1764,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "eabdfadfaf11e3b6256518f93779dde1bc83fdbe840909339573908191653d8a"
+  },
+  "novaOS/tests/ethernet_v1/vecteurs.py": {
+    "blob": "dd2978025593639d9f4e32c95ddf5df2cf3a9404",
+    "bytes": 2009,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "617bb1600d6583008ce141b039d1e5fb2bc62ba1e55b35d326e3d338afeb177e"
+  },
+  "novaOS/tests/ethernet_v1/wire.rs": {
+    "blob": "a1697139c3780acc9c01257ca3a0fda029bb8494",
+    "bytes": 5970,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "fc80381fbc5be2a68f1c3c915abb91fc6903f1a610fb0481f085157f1ea51d10"
+  },
+  "novaOS/user/ethernet/alea_transport.rs": {
+    "blob": "4f95de2687955bd62b79d9e75e3002125b99fc01",
+    "bytes": 1160,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "0d1ededcb92194ac6006c8c48e21910b9b6bb06f839a1cf949bb168b2a8c1d28"
+  },
+  "novaOS/user/ethernet/application_pci.rs": {
+    "blob": "d4d2c6ba617d60b0d437a4327e06dbac214e549e",
+    "bytes": 8425,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "ad9080d3dbf8fd40d6ef9c83088ccc41bc42ee7e50b955c7fcb7747d738d055a"
+  },
+  "novaOS/user/ethernet/auto_link.rs": {
+    "blob": "dfc00dfaf6e360c8c24252edd16c0d914f48a916",
+    "bytes": 5287,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "d739a64adf7620a773860a65e4d02c36873507c44af9a2e31b74e9f7d0633fda"
+  },
+  "novaOS/user/ethernet/auto_service.rs": {
+    "blob": "c1e96b081bcae447ba13b43e5bc4674628d3921b",
+    "bytes": 24023,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "1fa0b6766a2d3338f70b4bcd4f5c92d2a38e1ade868efa6ff99e48ecb2ded73c"
+  },
+  "novaOS/user/ethernet/backend.rs": {
+    "blob": "5c22740159b690e4e9c8939a44844ec2c7f87c6e",
+    "bytes": 982,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "7dfc61c085c8c32d7023d9570a25a237119c3df03d0961407fa70346e690b1e5"
+  },
+  "novaOS/user/ethernet/baux_pci.rs": {
+    "blob": "802258642081b8fd54a0b5c7cfc37ee365bd36c5",
+    "bytes": 6212,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "69cac6aa54d1f5593cf4bc8e52c58e805bf0704bb2cee513fb814fb09cb144ff"
+  },
+  "novaOS/user/ethernet/canal.rs": {
+    "blob": "98e2506f89d03b38230e06e1b8bc0fa07a709ea2",
+    "bytes": 4557,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "7939d3ae022cba0c1a9adf4eb432c329bc59a9323d968494fa831a3a180414c6"
+  },
+  "novaOS/user/ethernet/client.rs": {
+    "blob": "6e2193277ddd2a9ae7a15c18a6565c211d3b9fd8",
+    "bytes": 21017,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "a6e46168f606b540b59b72f40a30219b0f8db6e83b64efc3d0dec35c0c8fdd40"
+  },
+  "novaOS/user/ethernet/config_app.rs": {
+    "blob": "59db0d36b1e23ceeb386e57f045906840a889b02",
+    "bytes": 6885,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "7417e6c52263c38d8a69648a5b572aedc495d90e8945089ac3c8e312875f1a4c"
+  },
+  "novaOS/user/ethernet/config_filter.rs": {
+    "blob": "d320ce432c81ec4a281a23721110a364427a32ef",
+    "bytes": 1828,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "842b32dcdd2e2ce47378911398bcc8e027c9ce621b896b060ab7bfca0c1d4d37"
+  },
+  "novaOS/user/ethernet/config_hub.rs": {
+    "blob": "9e981a1b78b8121b4ebd15d0b10e976425b7270d",
+    "bytes": 11586,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "8f7d143772e3bf14cf8bb8228577f55c0f24a0e7c0f5ac18668d5eb25fa939c6"
+  },
+  "novaOS/user/ethernet/config_io.rs": {
+    "blob": "98a9774a281986d72867377798e9f89909410253",
+    "bytes": 3903,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "ceca957ce96de00326194e3fe52986c0d769ccba7bc6399a5357b186f0d950bf"
+  },
+  "novaOS/user/ethernet/config_link.rs": {
+    "blob": "42e25d8fc74353230cce8bac8e84f1d8d42be31f",
+    "bytes": 1288,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "2b396768106fc8c564cadb0b5135791c58de19c0bf3517aa904192eb0e2b1f2c"
+  },
+  "novaOS/user/ethernet/config_service.rs": {
+    "blob": "33326983aca4d9adb3322fb17a6cf23c36d44156",
+    "bytes": 5190,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "4580779d74eea9b99ff2e380da17476d25da9545311fa55a84d8e061d6c5a904"
+  },
+  "novaOS/user/ethernet/dhcp.rs": {
+    "blob": "0150bceddfe02a6100d488433bb1ea27cd39fbbb",
+    "bytes": 14677,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "b01e309cfe8ca485dc4975463c8bbe78b086142e712eae90aec75b2360b2490e"
+  },
+  "novaOS/user/ethernet/dialogue_pci.rs": {
+    "blob": "eb90f026c01b6ff7bf5354ff78d09696d16559ed",
+    "bytes": 15904,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "e5748c62a34179d3013de97ee7ad27dd3128d5c6f31042a3310d25dffd065764"
+  },
+  "novaOS/user/ethernet/dns.rs": {
+    "blob": "59bc50fc22a74625db4254102597d756017f138c",
+    "bytes": 5419,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "926cfdaacb74a46cbd31ef625edef0ee2d2b603976b90b0216cb413b2037b98b"
+  },
+  "novaOS/user/ethernet/echo.rs": {
+    "blob": "80fed6aa9cc92ac0c40ddc50c9d0c62a2a9681c5",
+    "bytes": 8927,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "d51e494fa35fd0645978df4f62c1f4a46b349be5199173640b323713f203b422"
+  },
+  "novaOS/user/ethernet/echo_state.rs": {
+    "blob": "3018fb599cce2f8f6e203ef5afcf9b50fcdf10e1",
+    "bytes": 1745,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "f1a720d18a97d1385a526629ce33d2077de35ec9b67ddda9b00e838bce85ec8d"
+  },
+  "novaOS/user/ethernet/ecoute_pci.rs": {
+    "blob": "2dfff53f7e2f7be487a8c47db156526577799a3c",
+    "bytes": 6759,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "69ee6ac4b8e8b80947af8d19fd79c35e952b2ba3a59563dc235a25d9e0c4bfc9"
+  },
+  "novaOS/user/ethernet/flux_pci.rs": {
+    "blob": "9d633eebcee8e372b8a637495a421136f670b7af",
+    "bytes": 5466,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "6cc7a3daf3784d2ab918f90f4781b6cb5303b0819d779ffac644ddda56ff28cb"
+  },
+  "novaOS/user/ethernet/incidents.rs": {
+    "blob": "a6d676514cc81f7f67872a578d2ec2a5bc23a84f",
+    "bytes": 1978,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "020d1efb6919a2d5ac9bf5ddf86ee5842000e0e5660fc64d7c4835f40ed04ef6"
+  },
+  "novaOS/user/ethernet/ipv4.rs": {
+    "blob": "1520238150de1fb15ee92875568c547dc66d93d0",
+    "bytes": 4789,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "67fe2d983ce8fee87d31934df04fcf88d1d2a0be9f38986ed3741f8e37ce7f91"
+  },
+  "novaOS/user/ethernet/lot.rs": {
+    "blob": "65167c25d2ad58c981a40be7856f48e7f284a765",
+    "bytes": 3467,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "edcf9e55fed4f6a83049d337ed6da4cbfe5cfb281b72abd92cd5e883f3c098a1"
+  },
+  "novaOS/user/ethernet/net_stack.rs": {
+    "blob": "68040338719efafa092ed4ed7b6ec332909e8f22",
+    "bytes": 7791,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "e6681efdd1650376725805926de946529872ae67b550fd3fd62352b99d146280"
+  },
+  "novaOS/user/ethernet/net_wire.rs": {
+    "blob": "24a95f0b078a7be30150560502c0c5476509ec6c",
+    "bytes": 11423,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "cba7a0a8b59b111cd4746f62c9692c803b7be46d58d414363814f2902a57ae7b"
+  },
+  "novaOS/user/ethernet/port_pool.rs": {
+    "blob": "36c7070f45270e4b8cde4a042495a833cded3a72",
+    "bytes": 3179,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "f75a15d6ff938c9fa07dba0d199ff45aff27c5e7b3ead2f57589525c1d86b36e"
+  },
+  "novaOS/user/ethernet/routeur_pci.rs": {
+    "blob": "3d7b70cf0b149939e0942e088ec841f674a077f2",
+    "bytes": 5030,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "0640a78c6fe26cd49b12b3a82752e3edba192aea3cd072ae430edea51c7033f6"
+  },
+  "novaOS/user/ethernet/routing.rs": {
+    "blob": "9f9c51f45951ce33fd4bd669b1eaa0aabea741f1",
+    "bytes": 6802,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "92e7775f81c2b246d5795101af02f7069dcb1d98631b7ee6df0cb7a6597d4eb4"
+  },
+  "novaOS/user/ethernet/service.rs": {
+    "blob": "1516103634b7384fe3bd0613d79a75e7a93c4546",
+    "bytes": 25435,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "fb122803d38d75e5441beae2cac9f0144ad463fc1505af785937f3a6ae1fcfef"
+  },
+  "novaOS/user/ethernet/servir_backend.rs": {
+    "blob": "fa44daefe1c3df5e6a4011a3956c44b4f2ed491a",
+    "bytes": 4659,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "04383eee7059ad055a7b10b54558bdf904be852f68ffb45345f01976e9326d77"
+  },
+  "novaOS/user/ethernet/stack_actor.rs": {
+    "blob": "ff5229382f4f450c6d9f0cab6c04e3681524df2d",
+    "bytes": 5860,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "0da7cd8e2d49fd04260d9977014e1d8c1fc669fc1cb6d8eab920598a659fbc17"
+  },
+  "novaOS/user/ethernet/suite_82574.rs": {
+    "blob": "89e2c16757230dffd7342c866caa439677cf8185",
+    "bytes": 4071,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "6b99ab569dffce78be67dc253da2603f0ae3a5908a7625c9b41e557d131d93cb"
+  },
+  "novaOS/user/ethernet/tcp_actor.rs": {
+    "blob": "e280d93f6b770eebc0b6ff962d89993926b0f3fe",
+    "bytes": 18768,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "a78811a5a957a08dbf2602bb37b91ef277a56af7ecba8cd26fab43cef780d5e7"
+  },
+  "novaOS/user/ethernet/tcp_session.rs": {
+    "blob": "5966731c4be602127572e2e8f7d87a3380097720",
+    "bytes": 15559,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "6330e50f4357473ec25247900a81c34786b43e8f6cd2edd2e2dd25311d300e62"
+  },
+  "novaOS/user/ethernet/tcp_stream.rs": {
+    "blob": "9128faf809ee990e36d44f2cc2b8c309fc798d93",
+    "bytes": 16111,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "7e940b5b6e0b717921898324502fb36b005a8b804681c901d46cc0d67099fb59"
+  },
+  "novaOS/user/ethernet/tcp_wire.rs": {
+    "blob": "b356a92206c61bcdc2bdf5a5e3e347442343b7b3",
+    "bytes": 8324,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "656d5cefab828b2219311d251b59b985d8e0e8c76492dbbed2a450811e3c370f"
+  },
+  "novaOS/user/ethernet/udp_82574.rs": {
+    "blob": "5c3fed17b99156d43bcf96cf1f455c3d61c4880a",
+    "bytes": 666,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "ed6b4521cbe3578cbf81c3f43a2d88e3aaf9d6082311ae52b9b2a5333fc4013c"
+  },
+  "novaOS/user/ethernet/udp_actor.rs": {
+    "blob": "d75c4a0312632a247425650bdd679cdd10b27059",
+    "bytes": 7924,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "fd4bbf6e0b31c3cf5b9ed1f7eddfb0d1b18b98c04022407b874bc0f6988e9965"
+  },
+  "novaOS/user/ethernet/udp_session.rs": {
+    "blob": "7d1f888e4a146512352fe5364caafe50ef88f7a3",
+    "bytes": 11194,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "eb7d8741068299770d828a89c53f3408fed13be4408d7df27b26d45b4f8c7f37"
+  },
+  "novaOS/user/ethernet/udp_wire.rs": {
+    "blob": "f55a4198a6c4ee25ddf9ee4149f7b6eeb13125cc",
+    "bytes": 5465,
+    "mode": "100644",
+    "role": "net",
+    "sha256": "d4556f821692d65c202fc8a8a6ffd2d38d261db4516630f8cd57990efb7c1454"
+  }
+}

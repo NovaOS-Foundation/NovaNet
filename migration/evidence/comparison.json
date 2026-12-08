@@ -1,0 +1,1469 @@
+{
+  "base": "18148241348f8cff5bb464efe467b39a5eb64349",
+  "fresh_byte_pairs": {
+    "aarch64": {
+      "benchmark": "compiled only",
+      "clang": "21.0.0",
+      "corpus": "eabdfadfaf11e3b6256518f93779dde1bc83fdbe840909339573908191653d8a",
+      "products": {
+        "auto_tests": "b8f4a5cdd4698f4199c73cda686a081472f286ff0ab3a794f579388076c8b9dc",
+        "config_tests": "147e9a45d817e4d710f45110b1390198a90de9de91a3c9b692d9b7c6bd11d696",
+        "interop": "0d401d19b30e5bfdef88994b29b81b8186d3defc5185b5fea22c0405380a6445",
+        "ipv4": "3b274eba398c0488c1922b6334950a06fa14c2659079880699989fb878931bcb",
+        "lib": "72abc767534615c76a5993b4d8e9e6c5528d71ddda233af5dcad79657be71a84",
+        "libethernet_v1.rlib": "e795f8317db87af58c49e0a1a39678154ba6ba485dd0995acf83ccb383ccb9af",
+        "rpc": "36af5bbe610ab59dd3b4956b4965f0044c9f780fa76075602a95e8036013fa36",
+        "slirp.o": "2df0616b6069140ed2f1028a595e6a4b74221b308254c3d078980f21f6219dd6",
+        "socle": "e0e0e6a5688fb069791f16f200557128755b38260f8e2afac54f36e61cd71498",
+        "tcp_tests": "cbea51d442d0e108a6292f1960ad182b514543f8a4dcf727c28df9c2c22dd4df",
+        "transport": "6d52bd2953b3f3c773a3d576f1cd1479e7bd6bcaf618b45578a2653a2e45773e",
+        "udp_tests": "82c04cf830a2eec17597419bed2df33661d016fe5bf2f5d5b55beab09ad07af2",
+        "usage.o": "87259723ef4f0c600515862ec2c267199d6dd61befbf68127be2732393c36942"
+      },
+      "restricted_ipv4_retransmission": true,
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
+      "slirp": "4.9.8",
+      "socketpair_tcp": [
+        "IPv4",
+        "IPv6"
+      ],
+      "target": "aarch64-apple-darwin",
+      "tests": {
+        "auto_tests": [
+          "address_change_retires_only_affected_transport_owner",
+          "annonce_routeur_bornee_et_expiration",
+          "attribution_renouvellement_expiration_et_recul_horloge_pci",
+          "delegated_prefix_scope_and_lifetimes",
+          "dhcp4_exact_fields_and_bounds",
+          "dhcp6_nested_identity_and_nonrouting",
+          "diffusion_t2_pci_uniquement_avec_ciaddr_et_options_du_bail",
+          "dns_compression_matching_records_and_ttl",
+          "filter_limits_sources_destinations_and_ports",
+          "invalid_renewal_retains_last_valid_atomic_generation",
+          "names_and_ipc_have_validated_bounds",
+          "packet_truncation_and_udp_direction",
+          "relais_t2_uniquement_et_identite_serveur",
+          "rights_departure_and_long_names_stay_with_owner",
+          "t2_sans_elargir_le_serveur_ni_prolonger_un_bail_expire",
+          "unreachable_or_duplicate_dns_update_preserves_every_server"
+        ],
+        "config_tests": [
+          "abandon_et_fermeture_effacent_le_brouillon",
+          "codage_canonique_et_taille_du_message",
+          "droits_distincts_et_interface_inconnue",
+          "filtrage_double_copie_adresses_ports_mac_et_integrite",
+          "plage_de_ports_configurable_et_quarantaine",
+          "port_materiel_format_et_service_sans_telemetrie",
+          "prefixe_le_plus_long_et_adresses_non_admissibles",
+          "profils_invalides_jamais_partiellement_appliques",
+          "publication_atomique_et_generation_concurrente"
+        ],
+        "ipv4": [
+          "correlation_rejeu_et_retrait",
+          "formes_interdites_avec_checksums_valides",
+          "longueurs_sortie_mtu_et_tampon_court",
+          "vecteur_et_direction"
+        ],
+        "lib": [
+          "retrait_dma::bouclage_used_et_identifiants_sans_ordre_impose",
+          "retrait_dma::chaque_moitie_conditionne_la_restitution_dune_page",
+          "retrait_dma::retour_incoherent_conserve_toute_la_preuve_en_suspens",
+          "tests::all_transports_same_bytes_and_counts",
+          "tests::armed_wait_wakes_once_including_revoke",
+          "tests::atomic_batch_and_generations",
+          "tests::binary_multicast_rx_atomic_return_and_link",
+          "tests::binary_vectors_canonical_both_isa",
+          "tests::credits_and_journal_saturation_recovery",
+          "tests::edge_counters_fail_closed",
+          "tests::identities_ports_and_incarnations",
+          "tests::link_stats_notifications_rearm",
+          "tests::lost_response_and_partial_publication",
+          "tests::multicast_rx_quota_and_single_return",
+          "tests::protocol_admission_and_receipts",
+          "tests::publication_incertaine_conserve_credit_et_recu",
+          "tests::revoke_between_put_and_take",
+          "tests::revoke_during_lot_scrubs_and_preserves_unknown",
+          "tests::session_death_and_error_envelopes",
+          "tests::snapshot_padding_and_remote_delivery_oracle",
+          "tests::versions_features_and_initial_denial"
+        ],
+        "socle": [
+          "concurrent_resolution_and_out_of_order_echo",
+          "ipv4_demultiplex_after_header_validation",
+          "mtu_and_output_bounds",
+          "ndp_rejects_contradictions_even_with_valid_checksum",
+          "prefixes_and_policy_are_per_interface",
+          "quotas_time_and_revocation",
+          "unsolicited_echo_respects_ingress_without_learning"
+        ],
+        "tcp_tests": [
+          "bounded_windows_partial_ack_loss_and_fin",
+          "close_with_unconsumed_input_sends_one_reset",
+          "deny_wrong_port_and_missing_entropy",
+          "ecoute_partagee_quota_expiration_reprise_et_revocation",
+          "filter_limits_each_delegated_tuple_and_rejects_invalid_options",
+          "fin_under_zero_window_probes_or_times_out",
+          "handshake_retransmit_and_timeout",
+          "ipc_types_cannot_be_confused",
+          "lost_neighbor_times_out_only_its_connection_before_syn",
+          "passive_backlog_isolation_revocation_and_entropy",
+          "pending_wait_cannot_consume_an_accept_or_steal_a_later_reply",
+          "reassemble_duplicates_and_wrap",
+          "receive_window_full_accepts_no_new_bytes",
+          "rst_is_sequence_checked_and_fin_can_arrive_first",
+          "strict_wire_v4v6"
+        ],
+        "udp_tests": [
+          "arithmetic_zero_is_transmitted_as_all_ones",
+          "bounded_fifo_preserves_boundaries_order_and_peek",
+          "bounded_wait_and_cancellation_preserve_unread_payload",
+          "malformed_ipc_and_unknown_flags_fail_closed",
+          "pci_82574_lie_les_deux_sens_au_defi_et_a_la_paire_de_ports",
+          "receive_only_starts_discovery_without_a_transmit_right",
+          "rights_and_handles_are_scoped_to_session",
+          "segmented_send_never_publishes_an_incomplete_or_repeated_datagram",
+          "stale_rpc_late_packet_and_revocation",
+          "udp_mtu_checksums_ports_and_truncations"
+        ]
+      }
+    },
+    "arm": {
+      "command": [
+        "rustup",
+        "run",
+        "stable",
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--features",
+        "net-arm-lab,net-auto-lab",
+        "--target",
+        "aarch64-unknown-none-softfloat"
+      ],
+      "kernel_network_inputs": [
+        "user/ethernet/auto_link.rs",
+        "user/ethernet/config_filter.rs",
+        "user/ethernet/config_link.rs",
+        "user/ethernet/ipv4.rs",
+        "user/ethernet/net_wire.rs",
+        "user/ethernet/tcp_wire.rs",
+        "user/ethernet/udp_wire.rs"
+      ],
+      "products": {
+        "cache_client_test.bin": "a1e68109705b151263965031087834e9140fdfe246dc949b43d6cb9b82a57b2e",
+        "cat.elf": "f345ba012304af675fac65129b56f09d7dae9db51580e57dee6301fff2af13c5",
+        "cp.elf": "0375001d08c974d89b0dc12f9493c6b612b6cc4c811234b72212261be95559f4",
+        "demo.bin": "e50f2df82a645b5a39a4f7d0b25131111ec43b63afd2c5f4177ea4885800596c",
+        "devices.bin": "e88a070343f7ec35362c60d5cbdd672340f38d1b3420b2add01e92250c55e272",
+        "ethernet_client.bin": "956a73f32a49cdd287f34af4eec1670b614e5020946839e17ab375907027cde3",
+        "ethernet_port.bin": "647dcb2ddad7b6739055e50426a45f1e43ccb730c84fdfac7b7492b6987a71d8",
+        "head.elf": "f96902204b628f217949fb2b80577e35fe3b07dad77acbfc03dbb70237246732",
+        "instance_manager.bin": "462c54bde536aaba37e956fea920eb92dac44f2772a793bfc358511717579275",
+        "instance_sample.bin": "afb90d2e734bdacacc794306be3876dda4f3636628286005bedb272077e763e5",
+        "ipc.bin": "bd08c9a700fe85c09dcdae449c0e912081e9ff2383cd3b4ff36d97ccf6747fb9",
+        "journal_service.bin": "24b30e1f06de03ed60ba4910ed5f4ec1ca9a1632845e80b213ae1dca141c3844",
+        "libnova_system_udp.rlib": "60c4368ca0a86f2344d0d3d04e5f720ae2e797e6e051021e0864fcd1a1215eb8",
+        "ls.elf": "c70820f1e476f4a84070d4a7a0075bd17a477020af758e4eb89361031662a1a9",
+        "mkdir.elf": "b82330eef2f9a718fc6309e1a7030049a2a9df0681afcc1aa6f697065fe8a8e8",
+        "more.elf": "fb5b948685f95bab157e6911e15599b045eb87768f162929d5964a2a1d1f3142",
+        "mv.elf": "03d19a547fe5db8cf991c220b49d14e28645e2b01d9ae509d9bd292ca3ad0f65",
+        "net_preparation.bin": "0db6a7ec1d740d7155d42ab5a67784947b575a3e9acadc9f90391429a9c0c227",
+        "novaos": "5f02520419ae262f4369525bb6ebbf66d6644951e1773af7f6b59c7b58573f63",
+        "nsh.elf": "960fadc7e3e37abac4ef5708bec3ef29f235efded65ed546fecd77e5c3bb9775",
+        "pipe_compute.bin": "7c608a545275c62c4bcc8bd96eea1a26b74d41e50a332f3d4ff343fbb5abf14f",
+        "probe.elf": "b116a38b0b925d6d4f090405d41541fff7333673edd42a7bf740eec30dbecaf3",
+        "pwd.elf": "4c3541b3501e7a40bba5b679955ea8ff3270fd7052cf555deac9d59561d0b94e",
+        "rm.elf": "951bb7dc65191961e62fc13ef4d0161f6198b80e92958dc26b49407ec1e70e99",
+        "rmdir.elf": "7d24dc6729c5780178201effdbcd5d454faaeedf0ac2cbf17a7ff6d0f9d00541",
+        "service_control_test.bin": "d8a4ef1532feda54fb2f51458f92073708244940144d41f1efaefeb1eec23496",
+        "service_manager.bin": "87c779103210404186e2152e5517ddb8f773765927ad8d519da34cfcc146a746",
+        "shell.elf": "960fadc7e3e37abac4ef5708bec3ef29f235efded65ed546fecd77e5c3bb9775",
+        "storage-client.bin": "8b898ca1da534c3366ec24c81cca587ee430dd0438b3e8ab9cea67a9c17e14a1",
+        "storage-control.bin": "19979b290ac3522945989e9f66d5d88166e5c68a8c3436d63c6f4da34e31ce14",
+        "storage-disk.bin": "4dc034e35599e4101cf2a1d12b0aa418bc94ffe8aa4c2fee707a5d18a8be424e",
+        "storage-failure.bin": "f15e4b93c4c323fa5ad69ff1e21909beea3ae74ad6a54def8b09bde8d622fa78",
+        "storage-fileclient.bin": "94a9eec05694a91f1c4069ae2604ab6e66fe9e7e3fb8db89220ab675d3f883a4",
+        "storage-managed.bin": "ce51cce1108ed0b826e3c7879ae37047aac0cc292e839f169f66fdb62f8a0e53",
+        "storage-media.bin": "bdab436d3b8742e42ef23b8ce1724b250518ff3d5c6e23f3b4f541adfc2c015c",
+        "storage-relay.bin": "64a4df500bbf56ec541948feb2da8e3b92eefaf9b9f441c0beb25c79ffdea2d4",
+        "storage-requester.bin": "609ac03cee4d8f7e1e58eee27599af24adb56a22a2e547d1e41a9fde7c746a8d",
+        "storage-service.bin": "41f87d02493f6879da747cc6012e19ecc6833cfac655c32c7c85a2196cf178e9",
+        "storage-stream_disk.bin": "354fcd6c0b340bac5f84b076e614c977cfb1d52352b6489cb209b74ca9a0829c",
+        "system_service.bin": "1ba0710ad59f6d7be0e50a61f31ccafdc64e393697b58a4f7f31435e947c713e",
+        "tail.elf": "b56ce30d9cdd8759b2fc79fef7c34b58cf74eaeb526cfb1ca03ae6b5c3473c58",
+        "tmp_sample.bin": "b3a5384690d1649ba49309e057c0f868add71dcf37d4ffc6c8d0bebb3ee99c1c",
+        "touch.elf": "04465457aa9f24f4303481da8e7216e4f9afdc5d553b47cd1c2473678d3e3d3f",
+        "udp-app-b.o": "23df6d6fb47ebaae149ea28f1191a835dd877b7ceaea0c7e1d3cb10f2f05e89f",
+        "udp-app-c.o": "6b8cbe76a5ac8239b3d53a81d0337ad6fa9d8b3ea796e81ede5d007cd5d7cc7e",
+        "udp_app_a.bin": "276899ab19f4d4bcc47bb58893cb1a91dc26ee67662d7f0013580157cdb1d352",
+        "udp_app_b.bin": "be91629794206be2960f35bea8727c2b4d47818c1955220745b0efc65a77f87a",
+        "vi.elf": "ff00113a1701b2478e9777d66048e95cde73a45d81ff631882e355cef5a7e7e0",
+        "wc.elf": "48114a991a5c3319371edd94cf31d28d37071ba94b4e00b4b7f5c12cde4bbcdd"
+      },
+      "target": "aarch64-unknown-none-softfloat",
+      "tools": {
+        "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+        "clang": "21.0.0",
+        "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+      }
+    },
+    "pci": {
+      "command": [
+        "rustup",
+        "run",
+        "stable",
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--features",
+        "vtd-natif-q35",
+        "--target",
+        "x86_64-unknown-none"
+      ],
+      "kernel_network_inputs": [
+        "user/ethernet/auto_link.rs",
+        "user/ethernet/config_link.rs",
+        "user/ethernet/ipv4.rs",
+        "user/ethernet/net_wire.rs",
+        "user/ethernet/routeur_pci.rs",
+        "user/ethernet/suite_82574.rs",
+        "user/ethernet/tcp_wire.rs",
+        "user/ethernet/udp_82574.rs",
+        "user/ethernet/udp_wire.rs"
+      ],
+      "products": {
+        "82574-application_pci.elf": "40a375f3031d099eae4589de9f56cc1bd2020f97aace33ad63c70a15c70cd302",
+        "82574-client.elf": "6f46abbeb245d3bf71a388eff96c75ea08e1230800fe375fcd84030a026c52c2",
+        "82574-natif.elf": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+        "82574-service.elf": "be5b1410377dc20a64059f61a0454d59b7592b96d4de6ed90abf191e5416c985",
+        "cache_client_test.bin": "d084607ad358c0a7f009e1fbf092dc21b7fa8e3b80ce2e38afc5082e2b58ccce",
+        "cat.elf": "80c0ec5aca19f70f5113f0745de8319657d38ac60c501eede39a2b8c14075d71",
+        "cp.elf": "07856121c2ff7f350aefb823e0a816557bb8485a71ff01ec04a45e4bd7fb59d0",
+        "demo.bin": "fb5d57263bc8d8f971eb8f70655975f41090129348b067b163d3b45e0dc6f3b3",
+        "devices.bin": "36b2dfc0763e3334b8853502f485e16e8d17b56283682923605e40c18f1242a3",
+        "edu.bin": "f43c690acd4746ee1c81eb85b1e6c422756637eeb9455970949d277f647799d3",
+        "head.elf": "1c1e0ab29304925de036c2d0a9029fc86b3d38759af87883e5439fc2f9afca91",
+        "instance_manager.bin": "cf512b8dabb18a8753b235ff281d25c2dc436ecffc284371026df9119200beb2",
+        "instance_sample.bin": "dc90e422a435e0c984b5a370d5af4484933ed028dcbd5f13e27a50e76d3550e8",
+        "ipc.bin": "40710a861f32a94b6085ce001bdb5f2bb643001b413c0f72b717d68c9d15dd21",
+        "journal_service.bin": "30a91bf0654cc96ac559757df21d0039c633959eeeccb506b193d6d3f90a8510",
+        "libethernet_pci.rlib": "d2da2d45b716f65bb859d7ce89e40551dc4b2b84ee59bde21e09688e76f90fd6",
+        "libethernet_v1.rlib": "2f011ac82daf027a1b856226398e948be6947375c7b8bb6823271b823ad0915b",
+        "libnova_system_82574.rlib": "5d3181655bbeada2bf104e6a300f09571e953e77fcf2a637fb14740f39eb945d",
+        "ls.elf": "3c664ea92e179997306372372986c8677315670db5e74484b943daa5b46fb007",
+        "mkdir.elf": "c793b1497005fcc7dbce62f22c144cdba5b0c8a588a1ffe022f71bae4efaadb0",
+        "more.elf": "1734f8561d60161a81a25ae51aa3741f8e1373a0b8e095083585e2e9d6294e55",
+        "mv.elf": "69adbf276a6a5428ef6c8fce468203b8f6fa59f2a9935c926973ac82f76d87be",
+        "novaos": "9038083ce6467ef88f30a7c382c30ff2cf09bebe8604611e46b2631c5da56a9a",
+        "nsh.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "pipe_compute.bin": "2f3b1d4bafc7bb57b20e1abce2dc66348f343103f6ed5303b773ec06575a3762",
+        "probe.elf": "32611d54658f86f8bd015a509b76327c6869be903efe94f0db66aff53ad6589a",
+        "pwd.elf": "f57404aeb38b7a39b7a214fc5fc50776233d030570828d24a0ded7aaf826f7f4",
+        "rm.elf": "a544fad7f88ec1e59351bebfe132a8527041b15b4d80672d49f9cdfee04e2bdd",
+        "rmdir.elf": "1d4173c838192e41139059d382c98a62e134156be4d710269d873edf3474c781",
+        "service_control_test.bin": "2a70f4882001bb6468d4d913bb84f076eca62fa1166e013e138b813fb7dd63be",
+        "service_manager.bin": "ecae0a2b8580fe3ad1c2ab9f0c5e9c50d0bf4bd2c860a34739ffc79983667c87",
+        "shell.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "storage-client.bin": "2dc77e54609a21210ee63e7693d2e51694bc583647787944b29b2679f47c8d6d",
+        "storage-control.bin": "4367c4d86896c134b9db69bb5d64ff553227272f00b528ac73fa488af232c8ac",
+        "storage-disk.bin": "61e96d1eff1477e62da4484a20834867f1c30c1bebe8dd6f200c2ea6b5b23861",
+        "storage-failure.bin": "82ea8ed690f059bd5182181150ff66059a0cb7f318eaa8df168a3061e5381d17",
+        "storage-fileclient.bin": "d90a41a85027b289de16c850d497aab03d37f89f470bc8817f967c3f3685c56f",
+        "storage-managed.bin": "17e9b292da6040821e714cd141237e9f481c0e9c17991d21dbf58100976e71c2",
+        "storage-media.bin": "2188aa76bafbc43ff070c5fcdde79c9d075989ba4f6c775db1c0b5ee85b47988",
+        "storage-relay.bin": "131aa5991913eefd94857e35f8ce5056a4fce06317c498d2974304973c197b98",
+        "storage-requester.bin": "aa9b348f9f63e2a7f1196bb477bc34f33d5c03cbb3ad5df29dd93b1e895a57b3",
+        "storage-service.bin": "d90ae2cce8d46b999e5171df47f605e18f07c71282fce7a02debda5da274f1ac",
+        "storage-stream_disk.bin": "d85724858203c2c33ab7e3eb4259d2766ea2532229f7e35e92df6a3465343908",
+        "system_service.bin": "cd56cbc6241fbd03f4172c77c8be07429f8820ecf73b2f1a1c9bb677c3996e5b",
+        "tail.elf": "fc36e4deb6a6f958d50ff7d6d0e35c986e53b06b359ab54e6214c6bc137024b3",
+        "tmp_sample.bin": "21d13b7e5da099752d0a9a7d07a5d5705d4ee09dee69cf9387cb5af7c9c73ca2",
+        "touch.elf": "7cce68c5d52e1a6bd2d21d7a8b58df5071200c337f02433ada19cfd32877795c",
+        "vi.elf": "e4e0a755a2ac0d993506099cf137f135f54bad8d257f52ad0bfb627d52055d59",
+        "wc.elf": "8e7ea0b128ccddbef1b2a772f5cd212c880cfb6e47c61a950462671f332d4f28"
+      },
+      "target": "x86_64-unknown-none",
+      "tools": {
+        "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+        "clang": "21.0.0",
+        "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+      }
+    },
+    "q35": {
+      "command": [
+        "rustup",
+        "run",
+        "stable",
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--features",
+        "net-q35-lab,net-auto-lab",
+        "--target",
+        "x86_64-unknown-none"
+      ],
+      "kernel_network_inputs": [
+        "user/ethernet/auto_link.rs",
+        "user/ethernet/config_filter.rs",
+        "user/ethernet/config_link.rs",
+        "user/ethernet/ipv4.rs",
+        "user/ethernet/net_wire.rs",
+        "user/ethernet/tcp_wire.rs",
+        "user/ethernet/udp_wire.rs"
+      ],
+      "products": {
+        "cache_client_test.bin": "d084607ad358c0a7f009e1fbf092dc21b7fa8e3b80ce2e38afc5082e2b58ccce",
+        "cat.elf": "80c0ec5aca19f70f5113f0745de8319657d38ac60c501eede39a2b8c14075d71",
+        "cp.elf": "07856121c2ff7f350aefb823e0a816557bb8485a71ff01ec04a45e4bd7fb59d0",
+        "demo.bin": "fb5d57263bc8d8f971eb8f70655975f41090129348b067b163d3b45e0dc6f3b3",
+        "devices.bin": "36b2dfc0763e3334b8853502f485e16e8d17b56283682923605e40c18f1242a3",
+        "edu.bin": "f43c690acd4746ee1c81eb85b1e6c422756637eeb9455970949d277f647799d3",
+        "edu_dma.bin": "bfb0fed22629fa0b4a38d64a4f8e85b67a6ec4045be7a8fb98fe764ae45c52cf",
+        "ethernet_client.bin": "c1892421d1c34459fad52dd8e2cb67a6b419c11b70b637a554a2dd8ffdc99f7a",
+        "ethernet_port.bin": "d64c26b01e7150f99a8a7e7a271c9305cfdc4a4ec8939eddc794fa772113409b",
+        "head.elf": "1c1e0ab29304925de036c2d0a9029fc86b3d38759af87883e5439fc2f9afca91",
+        "instance_manager.bin": "cf512b8dabb18a8753b235ff281d25c2dc436ecffc284371026df9119200beb2",
+        "instance_sample.bin": "dc90e422a435e0c984b5a370d5af4484933ed028dcbd5f13e27a50e76d3550e8",
+        "ipc.bin": "40710a861f32a94b6085ce001bdb5f2bb643001b413c0f72b717d68c9d15dd21",
+        "journal_service.bin": "30a91bf0654cc96ac559757df21d0039c633959eeeccb506b193d6d3f90a8510",
+        "libnova_system_udp.rlib": "c1f4a11affb129f290fbd3f4fed24cf5ae136e2f10be43659c4130cd795af488",
+        "ls.elf": "3c664ea92e179997306372372986c8677315670db5e74484b943daa5b46fb007",
+        "mkdir.elf": "c793b1497005fcc7dbce62f22c144cdba5b0c8a588a1ffe022f71bae4efaadb0",
+        "more.elf": "1734f8561d60161a81a25ae51aa3741f8e1373a0b8e095083585e2e9d6294e55",
+        "mv.elf": "69adbf276a6a5428ef6c8fce468203b8f6fa59f2a9935c926973ac82f76d87be",
+        "net_preparation.bin": "8c40ee81909688ab930b757cc53a547236e06c420f393172a4480f85b25e2d14",
+        "novaos": "aa8cb56766c4c54eadb0c84359c82050b014115a27fb2622f6381a0d9a9c33fa",
+        "nsh.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "pipe_compute.bin": "2f3b1d4bafc7bb57b20e1abce2dc66348f343103f6ed5303b773ec06575a3762",
+        "probe.elf": "32611d54658f86f8bd015a509b76327c6869be903efe94f0db66aff53ad6589a",
+        "pwd.elf": "f57404aeb38b7a39b7a214fc5fc50776233d030570828d24a0ded7aaf826f7f4",
+        "rm.elf": "a544fad7f88ec1e59351bebfe132a8527041b15b4d80672d49f9cdfee04e2bdd",
+        "rmdir.elf": "1d4173c838192e41139059d382c98a62e134156be4d710269d873edf3474c781",
+        "service_control_test.bin": "2a70f4882001bb6468d4d913bb84f076eca62fa1166e013e138b813fb7dd63be",
+        "service_manager.bin": "ecae0a2b8580fe3ad1c2ab9f0c5e9c50d0bf4bd2c860a34739ffc79983667c87",
+        "shell.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "storage-client.bin": "2dc77e54609a21210ee63e7693d2e51694bc583647787944b29b2679f47c8d6d",
+        "storage-control.bin": "4367c4d86896c134b9db69bb5d64ff553227272f00b528ac73fa488af232c8ac",
+        "storage-disk.bin": "61e96d1eff1477e62da4484a20834867f1c30c1bebe8dd6f200c2ea6b5b23861",
+        "storage-failure.bin": "82ea8ed690f059bd5182181150ff66059a0cb7f318eaa8df168a3061e5381d17",
+        "storage-fileclient.bin": "d90a41a85027b289de16c850d497aab03d37f89f470bc8817f967c3f3685c56f",
+        "storage-managed.bin": "17e9b292da6040821e714cd141237e9f481c0e9c17991d21dbf58100976e71c2",
+        "storage-media.bin": "2188aa76bafbc43ff070c5fcdde79c9d075989ba4f6c775db1c0b5ee85b47988",
+        "storage-relay.bin": "131aa5991913eefd94857e35f8ce5056a4fce06317c498d2974304973c197b98",
+        "storage-requester.bin": "aa9b348f9f63e2a7f1196bb477bc34f33d5c03cbb3ad5df29dd93b1e895a57b3",
+        "storage-service.bin": "d90ae2cce8d46b999e5171df47f605e18f07c71282fce7a02debda5da274f1ac",
+        "storage-stream_disk.bin": "d85724858203c2c33ab7e3eb4259d2766ea2532229f7e35e92df6a3465343908",
+        "system_service.bin": "cd56cbc6241fbd03f4172c77c8be07429f8820ecf73b2f1a1c9bb677c3996e5b",
+        "tail.elf": "fc36e4deb6a6f958d50ff7d6d0e35c986e53b06b359ab54e6214c6bc137024b3",
+        "tmp_sample.bin": "21d13b7e5da099752d0a9a7d07a5d5705d4ee09dee69cf9387cb5af7c9c73ca2",
+        "touch.elf": "7cce68c5d52e1a6bd2d21d7a8b58df5071200c337f02433ada19cfd32877795c",
+        "udp-app-b.o": "e013767443b8fe6b1237e026823cf4185e45d1a3de4523df9c3f71e7121a391e",
+        "udp-app-c.o": "45c1486105383b510298995d8ede14a5ca3c52d38d8803731985eaca97c9039b",
+        "udp_app_a.bin": "353dca514196a3c8ecf5acc1a271709badcc75222460ee4dae55c8ef9b56d9c1",
+        "udp_app_b.bin": "2f1004bf4becdc299750a62a82031ac1315d8a98344cc2444050cd525bebd166",
+        "vi.elf": "e4e0a755a2ac0d993506099cf137f135f54bad8d257f52ad0bfb627d52055d59",
+        "wc.elf": "8e7ea0b128ccddbef1b2a772f5cd212c880cfb6e47c61a950462671f332d4f28"
+      },
+      "target": "x86_64-unknown-none",
+      "tools": {
+        "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+        "clang": "21.0.0",
+        "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+      }
+    },
+    "x86_64": {
+      "benchmark": "compiled only",
+      "clang": "21.0.0",
+      "corpus": "eabdfadfaf11e3b6256518f93779dde1bc83fdbe840909339573908191653d8a",
+      "products": {
+        "auto_tests": "3594bd8f06f61d900e29e68d56072be87f65d285134f26b88863b0575417c488",
+        "config_tests": "4d2791e5182c3d033160bb90e5ecde4c9d844e30a668dd88b6f19254251b5021",
+        "ipv4": "ab9b3200f18a155f1083adb4ac4b075f77ecacc3a62a945fc6097f6fef9eba9a",
+        "lib": "471bd983d6d50d545f76611cde6058a5791ec7553026ba0fd039247681cfb055",
+        "libethernet_v1.rlib": "8969277c3a24fe95402a9a3500e37707d68b2c5d82af7e0dc22ce68403afcc97",
+        "rpc": "a3f246c566e817629f5700779f08bf9743a93d89ad83a6f7228787d5fbf7520c",
+        "socle": "5a1fe4b4195f8edc8275ad6a5495506ab75aa76ba8cd8885081ca136411988cf",
+        "tcp_tests": "93e9017449c4dee7d30128c50320b9c696a5bf31c1dc9654ba06a76c48bfced7",
+        "transport": "c4971c0ad9d63c7188ccfe6c87c9e3a2bfa18fe11ee379cbc20094be91f3bfec",
+        "udp_tests": "0e96cc2b5070ffc5eba8fce5f7fec78c6ea8b03352d4fafdf9036baf52864e46",
+        "usage.o": "e7cf63187a53ccce389a20507a66fdd764b787ade90d0b643c2361779afdfd5e"
+      },
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
+      "socketpair_tcp": [
+        "IPv4",
+        "IPv6"
+      ],
+      "target": "x86_64-apple-darwin",
+      "tests": {
+        "auto_tests": [
+          "address_change_retires_only_affected_transport_owner",
+          "annonce_routeur_bornee_et_expiration",
+          "attribution_renouvellement_expiration_et_recul_horloge_pci",
+          "delegated_prefix_scope_and_lifetimes",
+          "dhcp4_exact_fields_and_bounds",
+          "dhcp6_nested_identity_and_nonrouting",
+          "diffusion_t2_pci_uniquement_avec_ciaddr_et_options_du_bail",
+          "dns_compression_matching_records_and_ttl",
+          "filter_limits_sources_destinations_and_ports",
+          "invalid_renewal_retains_last_valid_atomic_generation",
+          "names_and_ipc_have_validated_bounds",
+          "packet_truncation_and_udp_direction",
+          "relais_t2_uniquement_et_identite_serveur",
+          "rights_departure_and_long_names_stay_with_owner",
+          "t2_sans_elargir_le_serveur_ni_prolonger_un_bail_expire",
+          "unreachable_or_duplicate_dns_update_preserves_every_server"
+        ],
+        "config_tests": [
+          "abandon_et_fermeture_effacent_le_brouillon",
+          "codage_canonique_et_taille_du_message",
+          "droits_distincts_et_interface_inconnue",
+          "filtrage_double_copie_adresses_ports_mac_et_integrite",
+          "plage_de_ports_configurable_et_quarantaine",
+          "port_materiel_format_et_service_sans_telemetrie",
+          "prefixe_le_plus_long_et_adresses_non_admissibles",
+          "profils_invalides_jamais_partiellement_appliques",
+          "publication_atomique_et_generation_concurrente"
+        ],
+        "ipv4": [
+          "correlation_rejeu_et_retrait",
+          "formes_interdites_avec_checksums_valides",
+          "longueurs_sortie_mtu_et_tampon_court",
+          "vecteur_et_direction"
+        ],
+        "lib": [
+          "retrait_dma::bouclage_used_et_identifiants_sans_ordre_impose",
+          "retrait_dma::chaque_moitie_conditionne_la_restitution_dune_page",
+          "retrait_dma::retour_incoherent_conserve_toute_la_preuve_en_suspens",
+          "tests::all_transports_same_bytes_and_counts",
+          "tests::armed_wait_wakes_once_including_revoke",
+          "tests::atomic_batch_and_generations",
+          "tests::binary_multicast_rx_atomic_return_and_link",
+          "tests::binary_vectors_canonical_both_isa",
+          "tests::credits_and_journal_saturation_recovery",
+          "tests::edge_counters_fail_closed",
+          "tests::identities_ports_and_incarnations",
+          "tests::link_stats_notifications_rearm",
+          "tests::lost_response_and_partial_publication",
+          "tests::multicast_rx_quota_and_single_return",
+          "tests::protocol_admission_and_receipts",
+          "tests::publication_incertaine_conserve_credit_et_recu",
+          "tests::revoke_between_put_and_take",
+          "tests::revoke_during_lot_scrubs_and_preserves_unknown",
+          "tests::session_death_and_error_envelopes",
+          "tests::snapshot_padding_and_remote_delivery_oracle",
+          "tests::versions_features_and_initial_denial"
+        ],
+        "socle": [
+          "concurrent_resolution_and_out_of_order_echo",
+          "ipv4_demultiplex_after_header_validation",
+          "mtu_and_output_bounds",
+          "ndp_rejects_contradictions_even_with_valid_checksum",
+          "prefixes_and_policy_are_per_interface",
+          "quotas_time_and_revocation",
+          "unsolicited_echo_respects_ingress_without_learning"
+        ],
+        "tcp_tests": [
+          "bounded_windows_partial_ack_loss_and_fin",
+          "close_with_unconsumed_input_sends_one_reset",
+          "deny_wrong_port_and_missing_entropy",
+          "ecoute_partagee_quota_expiration_reprise_et_revocation",
+          "filter_limits_each_delegated_tuple_and_rejects_invalid_options",
+          "fin_under_zero_window_probes_or_times_out",
+          "handshake_retransmit_and_timeout",
+          "ipc_types_cannot_be_confused",
+          "lost_neighbor_times_out_only_its_connection_before_syn",
+          "passive_backlog_isolation_revocation_and_entropy",
+          "pending_wait_cannot_consume_an_accept_or_steal_a_later_reply",
+          "reassemble_duplicates_and_wrap",
+          "receive_window_full_accepts_no_new_bytes",
+          "rst_is_sequence_checked_and_fin_can_arrive_first",
+          "strict_wire_v4v6"
+        ],
+        "udp_tests": [
+          "arithmetic_zero_is_transmitted_as_all_ones",
+          "bounded_fifo_preserves_boundaries_order_and_peek",
+          "bounded_wait_and_cancellation_preserve_unread_payload",
+          "malformed_ipc_and_unknown_flags_fail_closed",
+          "pci_82574_lie_les_deux_sens_au_defi_et_a_la_paire_de_ports",
+          "receive_only_starts_discovery_without_a_transmit_right",
+          "rights_and_handles_are_scoped_to_session",
+          "segmented_send_never_publishes_an_incomplete_or_repeated_datagram",
+          "stale_rpc_late_packet_and_revocation",
+          "udp_mtu_checksums_ports_and_truncations"
+        ]
+      }
+    }
+  },
+  "inputs": {
+    "files": 8180,
+    "sha256": "72d6071a0a9509c667ec19088249348a2a5bd79940f1bfe58d3d961e56f9546e"
+  },
+  "ordinary_reused_only": {
+    "aarch64-unknown-none-softfloat": {
+      "closure": {
+        "components/libraries/command.rs": [
+          "100644",
+          "258df913bdac8a50baf7b14513fe720cd17fe6f7b0fbc2f238faaa1e9a983ce0"
+        ],
+        "components/libraries/console.rs": [
+          "100644",
+          "ec627d40cc5117046a7023cb85c0121cb33dd64d1856fade2ec2679479ca8078"
+        ],
+        "components/libraries/directory.rs": [
+          "100644",
+          "222bea8dc937db8aaebc14ed977c11a42ede5b768a8c04ea511aa782a0c11f08"
+        ],
+        "components/libraries/documentation.rs": [
+          "100644",
+          "347bfbdacb105bf4dbb1126f64043f7a1915adb5b073501ddc9971a499d04854"
+        ],
+        "components/libraries/documentation_iana.rs": [
+          "100644",
+          "c35f68e04eaf7298d8a205d2c680f7e9208c486c248ab10c7039c49dc1cccf80"
+        ],
+        "components/libraries/documentation_locale.rs": [
+          "100644",
+          "571d84ebce9734ed8cd46b8dc04d9ecca4045a22207fcab150ab50e95426083c"
+        ],
+        "components/libraries/lib.rs": [
+          "100644",
+          "0cc09db0e30fa7c199a8b0d9cf0b3a98ebf2d899deef1b6261739aa8398ce13f"
+        ],
+        "components/libraries/options.rs": [
+          "100644",
+          "a05a239dc072ff1de67e0bef36398bb16412417a4ce1b8b5480f47c409e180d1"
+        ],
+        "components/libraries/process.rs": [
+          "100644",
+          "003feb42a11a33ef0a71260e4501fcffd4e96fc11023f41ccc484ea2596af346"
+        ],
+        "components/libraries/terminal_key.rs": [
+          "100644",
+          "1990888129b9e7914f82afc2e189eb3d3016ebfced668b0b8b447cadd6aef3fa"
+        ],
+        "components/libraries/vi_wire.rs": [
+          "100644",
+          "6bf62a3bfc8fed3630abeb88bc91d31709aa860d1a65b55975c37a1f09ecaac0"
+        ],
+        "components/shell/aliases.rs": [
+          "100644",
+          "a509940b2c85e3a540fa22197fb17e806928180547d1f2dc934edb9d93c5ecfe"
+        ],
+        "components/shell/builtins.rs": [
+          "100644",
+          "f5bcb49e7999c3f10d62fc6166ecc41dded54d4b3cf4fd78bda2af51ff0dd7de"
+        ],
+        "components/shell/capabilities.rs": [
+          "100644",
+          "b60a62cbd78ce18cfe00b3ac46da4ffa167c68359af169498faf4a18d0afe5c5"
+        ],
+        "components/shell/completion.rs": [
+          "100644",
+          "2bc8138f8b273fbb810a88a6327569f40c1e64462891b9c7c98ea64fa9984392"
+        ],
+        "components/shell/doc_options.rs": [
+          "100644",
+          "0f0d2ef73edd6cbfef39433a516b89987728e4de2d28a51bd8b657805f320c92"
+        ],
+        "components/shell/executor.rs": [
+          "100644",
+          "8f092851ac0bda9d0e19d49c1aafbfe35d811cefc735eff090b713a20d4656e6"
+        ],
+        "components/shell/glob.rs": [
+          "100644",
+          "751c8eff8d47ea2e011231d1623aa17c668904cc54975a9928c00d93200a43f3"
+        ],
+        "components/shell/history.rs": [
+          "100644",
+          "564797dec43bf365067e82e3dbe1fa9a40e0ebe5ff04e26c1c32d64cbc07022c"
+        ],
+        "components/shell/input.rs": [
+          "100644",
+          "f0aa41660512fd6441566a4c3bdcb2c72fd77cc218a0024e24357addbb7c4c92"
+        ],
+        "components/shell/journal.rs": [
+          "100644",
+          "fa33882931354ebf7e8cef55ddb8572aedbb9e9ffc73c18ec39248b907fb7a4c"
+        ],
+        "components/shell/lexer.rs": [
+          "100644",
+          "76715b581e0f1881f219536ed556471cc5ef330a3b33673e485683e252827f18"
+        ],
+        "components/shell/line_editor.rs": [
+          "100644",
+          "3455f34ee3667013e980f980f762c5970857bb4c5e075398d0f982ceecf2404f"
+        ],
+        "components/shell/main.rs": [
+          "100644",
+          "c639f31d69ab96362f0503c44f33ff6cba707d8a713adc9cf7aa08b82d425505"
+        ],
+        "components/shell/manual.rs": [
+          "100644",
+          "d7d43b5444ecd067392d2cd518c47509a82b715419a8ed0521fb3beda3f3253d"
+        ],
+        "components/shell/netctl.rs": [
+          "100644",
+          "5691bf54728007debd2bc367feb18b99e59e766e3bc084acd08264999d06d770"
+        ],
+        "components/shell/netctl_command.rs": [
+          "100644",
+          "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044"
+        ],
+        "components/shell/parser.rs": [
+          "100644",
+          "9f248751d9ccaabcc6ad125ac983070c2898936ae35ff840891b6bef9fb50688"
+        ],
+        "components/shell/paths.rs": [
+          "100644",
+          "db5737f0f43b7ee4a222387f816bd5620d2bcfe3cfb3a04388955a412eb85fe9"
+        ],
+        "components/shell/screen_input.rs": [
+          "100644",
+          "42176b5d3801ccc0ca93fbe5c544e3d8efda4721a9c89dab44a9980b81313f39"
+        ],
+        "components/shell/script.rs": [
+          "100644",
+          "4839df82f181b7499240744e658c0ee017f8ebe48f07c53625c911bdb3e2d15c"
+        ],
+        "components/shell/services.rs": [
+          "100644",
+          "c07e6ce5d81bc05bb12a8dca6450afcf1ed967adc806ada162b48a693ec80905"
+        ],
+        "components/shell/vi.rs": [
+          "100644",
+          "c25dd4bf07048e2b12fa26086597cb204494f8ea465af49ef7bfd43866b1474c"
+        ],
+        "components/shell/vi_source.rs": [
+          "100644",
+          "f440d12d15b3eec8bc1e72c18c0b04c6448f01c4219bd420ce2e6612d7a39892"
+        ],
+        "components/vi/buffer.rs": [
+          "100644",
+          "4a407ef783717642105b1a3a7a213624433eef64ad1ea41e57bf387d93f4cba2"
+        ],
+        "components/vi/editor.rs": [
+          "100644",
+          "f34388e43351ae2ca46245f5d6756f28f7197c68c763f5bf0f057535515dfbda"
+        ],
+        "components/vi/gap.rs": [
+          "100644",
+          "78793ff92827acae49fbcf00b29c85087287d5ff438ade072b53a26f6df8b807"
+        ],
+        "components/vi/history.rs": [
+          "100644",
+          "ff0eba303ba4537215e21514dc2facec49e2fa8d7eda6ba7218658aa02bb5a68"
+        ],
+        "components/vi/main.rs": [
+          "100644",
+          "f051450d2a0cc307b14acea550a209ec498dfcb823d12c86c6e5ca7f377c8761"
+        ],
+        "components/vi/paging.rs": [
+          "100644",
+          "65cfaad3fab8a2fd8059ff4eaa16e9e2aeb9a9b232faba03a33758f16a86d209"
+        ],
+        "components/vi/screen.rs": [
+          "100644",
+          "ed6ee76b7be324ab0076f5ab54f490f93eea5b29eb9cf7f4ea4a4db93bafcb72"
+        ],
+        "components/vi/terminal.rs": [
+          "100644",
+          "820572b2263c3086335056b4cc98195d0bec08c7c6ca28a372b7a8ccf6276854"
+        ],
+        "novaOS/abi/bulk_call.rs": [
+          "100644",
+          "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3"
+        ],
+        "novaOS/abi/file_tx.rs": [
+          "100644",
+          "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6"
+        ],
+        "novaOS/abi/files.rs": [
+          "100644",
+          "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b"
+        ],
+        "novaOS/abi/generated/instances.rs": [
+          "100644",
+          "201c2fd600bb5f52163fa84b3ec0c2b70222feb48270378e74325d67ab71203e"
+        ],
+        "novaOS/abi/generated/terminal.rs": [
+          "100644",
+          "5a874573804c8149c2c1c3589888cf57e0cfcffd673020d74b8b4cc3eff3023e"
+        ],
+        "novaOS/abi/instances.rs": [
+          "100644",
+          "498b76618a60fe59784ff0e4258cd5e016754363cb9b9c03814b9922b7b5112e"
+        ],
+        "novaOS/abi/native.rs": [
+          "100644",
+          "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7"
+        ],
+        "novaOS/abi/net_auto.rs": [
+          "100644",
+          "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae"
+        ],
+        "novaOS/abi/net_config.rs": [
+          "100644",
+          "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926"
+        ],
+        "novaOS/abi/service_caps.rs": [
+          "100644",
+          "e94e782ae9225ef758855ef4a27f01c707106039b2f22e2e1e6c8750e5ddc876"
+        ],
+        "novaOS/abi/service_process.rs": [
+          "100644",
+          "2527242ef44157f7c0b0f00db89cccc5154dd0a6400d0e220cf661bab2ed5e2e"
+        ],
+        "novaOS/abi/tcp.rs": [
+          "100644",
+          "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c"
+        ],
+        "novaOS/abi/terminal.rs": [
+          "100644",
+          "10a674e5ade4f93d9a82d3e33bc8ee539443a32b2b116a33cffaa31c50aa4952"
+        ],
+        "novaOS/abi/udp.rs": [
+          "100644",
+          "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54"
+        ],
+        "novaOS/libs/nova-system/src/files.rs": [
+          "100644",
+          "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246"
+        ],
+        "novaOS/libs/nova-system/src/files/transactions.rs": [
+          "100644",
+          "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f"
+        ],
+        "novaOS/libs/nova-system/src/ipc.rs": [
+          "100644",
+          "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883"
+        ],
+        "novaOS/libs/nova-system/src/lib.rs": [
+          "100644",
+          "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c"
+        ],
+        "novaOS/libs/nova-system/src/network.rs": [
+          "100644",
+          "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890"
+        ],
+        "novaOS/libs/nova-system/src/process.rs": [
+          "100644",
+          "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7"
+        ],
+        "novaOS/libs/nova-system/src/sync.rs": [
+          "100644",
+          "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6"
+        ],
+        "novaOS/libs/nova-system/src/tcp.rs": [
+          "100644",
+          "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f"
+        ],
+        "novaOS/libs/nova-system/src/thread.rs": [
+          "100644",
+          "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7"
+        ],
+        "novaOS/libs/nova-system/src/udp.rs": [
+          "100644",
+          "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33"
+        ],
+        "novaOS/tests/vi_memoire.rs": [
+          "100644",
+          "e2bd79555c1b527d202d33dae5299cf35d2529d0f5ab5f20fe9982b157b92732"
+        ],
+        "novaOS/user/gate.rs": [
+          "100644",
+          "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e"
+        ],
+        "novaOS/user/heap.rs": [
+          "100644",
+          "dd44c5d0c16dcdc65f6b8ff5ca9d36408e7d1fbff22e67b6c5503e09a3c59524"
+        ],
+        "novaOS/user/services/journal_wire.rs": [
+          "100644",
+          "74934fbc75dde9dcc08ce43ce72281fb11a86003eb0f649bfa6800120126bc5b"
+        ],
+        "novaOS/user/services/protocol.rs": [
+          "100644",
+          "352566d9b732ef76aab8939cf9dc93a1ec48e971ef89e6f628c97c55ded5e454"
+        ],
+        "novaOS/user/storage/client_io.rs": [
+          "100644",
+          "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1"
+        ],
+        "novaOS/user/storage/file_transactions.rs": [
+          "100644",
+          "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237"
+        ],
+        "novaOS/user/storage/fileapi.rs": [
+          "100644",
+          "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd"
+        ],
+        "novaOS/user/storage/runtime.rs": [
+          "100644",
+          "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+        ]
+      },
+      "nova_cli_rlib": "2d1e9f0ad17070f82e30e8ce9ece021abbcf2adb5f1617b8d968e3d71450320b",
+      "products": {
+        "cache_client_test.bin": "a1e68109705b151263965031087834e9140fdfe246dc949b43d6cb9b82a57b2e",
+        "cat.elf": "f345ba012304af675fac65129b56f09d7dae9db51580e57dee6301fff2af13c5",
+        "cli_catalog.rs": "5ffa4ca74b68283dbc4b431c8deda9b0c00f7a2c84c67ee5028a7d3e922d45d8",
+        "cp.elf": "0375001d08c974d89b0dc12f9493c6b612b6cc4c811234b72212261be95559f4",
+        "demo.bin": "e50f2df82a645b5a39a4f7d0b25131111ec43b63afd2c5f4177ea4885800596c",
+        "deps/libbitflags-afad03ec93447db3.rlib": "8f693d9ce16356998e87a9d56b1fca94e6403ddb89c39d2747c0e08768077566",
+        "deps/libblock_buffer-a614eb45e4e4f1d3.rlib": "d95fc38d077703cb1a9184fabbf72dde4e9287406f73713db9bf95cf89381ddc",
+        "deps/libcfg_if-8e2ddc638bd17807.rlib": "a8f2d1dc7bedfafd31b007bf075fd97179d86670d9edd8d38dac13993277680d",
+        "deps/libcpufeatures-1ba1cafc46f4ff4a.rlib": "ea2c6c5defeb4fda95d987d0e58af6a8586e2aeb5d78fb74232c339beeb3f240",
+        "deps/libcrypto_common-fa992bbededfeb22.rlib": "fd4454e7a369d02a4f3df332be693b352de5541fca527bcbb6048b8d5ccf724a",
+        "deps/libdigest-b9dd5e7764ef940a.rlib": "cc513f1b5bae5502e5a7076aa21f3c4c8c3d4d966d5d9d6a2768eaf234674cd6",
+        "deps/libfont8x8-c404ee4f0ca85aff.rlib": "e7fa60ecb0017e080a162b9ac1df32b2e6d6c80eb2568286a58ab87e721a2d21",
+        "deps/libgeneric_array-97d59ad0dfa176a8.rlib": "f897fa15a5b9565004b005d7c95f0c20fe2f2cf8c4f4ef0352dc0814671ca698",
+        "deps/liblimine-459a51a0c7d3a9c7.rlib": "e836911bc9c285378c0af83aef460cc519e0711cd94b4f13c1dfa5382a860302",
+        "deps/libnova_system-02596d8169786c81.rlib": "356cd8dd793c6ac40c9c290d93ce64df0e7b8e1670c4c074eb3eba4517d3aba6",
+        "deps/libsha2-9858f6c2385b6be3.rlib": "322af6bd9165949bdfbb20854c7a7ab6253f72c77aedb755fdfae055885b9ea2",
+        "deps/libtypenum-499d2fae2844861d.rlib": "6b9c9166b7052ec7dfa60a7541b0052cab6768f4b47e30843c58970eb29b2da9",
+        "devices.bin": "e88a070343f7ec35362c60d5cbdd672340f38d1b3420b2add01e92250c55e272",
+        "head.elf": "f96902204b628f217949fb2b80577e35fe3b07dad77acbfc03dbb70237246732",
+        "instance_manager.bin": "462c54bde536aaba37e956fea920eb92dac44f2772a793bfc358511717579275",
+        "instance_sample.bin": "afb90d2e734bdacacc794306be3876dda4f3636628286005bedb272077e763e5",
+        "ipc.bin": "bd08c9a700fe85c09dcdae449c0e912081e9ff2383cd3b4ff36d97ccf6747fb9",
+        "journal_service.bin": "24b30e1f06de03ed60ba4910ed5f4ec1ca9a1632845e80b213ae1dca141c3844",
+        "libnova_system.rlib": "356cd8dd793c6ac40c9c290d93ce64df0e7b8e1670c4c074eb3eba4517d3aba6",
+        "ls.elf": "c70820f1e476f4a84070d4a7a0075bd17a477020af758e4eb89361031662a1a9",
+        "mkdir.elf": "b82330eef2f9a718fc6309e1a7030049a2a9df0681afcc1aa6f697065fe8a8e8",
+        "more.elf": "fb5b948685f95bab157e6911e15599b045eb87768f162929d5964a2a1d1f3142",
+        "mv.elf": "03d19a547fe5db8cf991c220b49d14e28645e2b01d9ae509d9bd292ca3ad0f65",
+        "novaos": "3019e209007e324855d0a5bdfe7a41afa2f7963ab6eff48672dd27225cd2e8d8",
+        "nsh.elf": "960fadc7e3e37abac4ef5708bec3ef29f235efded65ed546fecd77e5c3bb9775",
+        "pipe_compute.bin": "7c608a545275c62c4bcc8bd96eea1a26b74d41e50a332f3d4ff343fbb5abf14f",
+        "probe.elf": "b116a38b0b925d6d4f090405d41541fff7333673edd42a7bf740eec30dbecaf3",
+        "pwd.elf": "4c3541b3501e7a40bba5b679955ea8ff3270fd7052cf555deac9d59561d0b94e",
+        "rm.elf": "951bb7dc65191961e62fc13ef4d0161f6198b80e92958dc26b49407ec1e70e99",
+        "rmdir.elf": "7d24dc6729c5780178201effdbcd5d454faaeedf0ac2cbf17a7ff6d0f9d00541",
+        "service_control_test.bin": "d8a4ef1532feda54fb2f51458f92073708244940144d41f1efaefeb1eec23496",
+        "service_manager.bin": "87c779103210404186e2152e5517ddb8f773765927ad8d519da34cfcc146a746",
+        "shell.elf": "960fadc7e3e37abac4ef5708bec3ef29f235efded65ed546fecd77e5c3bb9775",
+        "storage-client.bin": "8b898ca1da534c3366ec24c81cca587ee430dd0438b3e8ab9cea67a9c17e14a1",
+        "storage-control.bin": "19979b290ac3522945989e9f66d5d88166e5c68a8c3436d63c6f4da34e31ce14",
+        "storage-disk.bin": "4dc034e35599e4101cf2a1d12b0aa418bc94ffe8aa4c2fee707a5d18a8be424e",
+        "storage-failure.bin": "f15e4b93c4c323fa5ad69ff1e21909beea3ae74ad6a54def8b09bde8d622fa78",
+        "storage-fileclient.bin": "94a9eec05694a91f1c4069ae2604ab6e66fe9e7e3fb8db89220ab675d3f883a4",
+        "storage-managed.bin": "ce51cce1108ed0b826e3c7879ae37047aac0cc292e839f169f66fdb62f8a0e53",
+        "storage-media.bin": "bdab436d3b8742e42ef23b8ce1724b250518ff3d5c6e23f3b4f541adfc2c015c",
+        "storage-relay.bin": "64a4df500bbf56ec541948feb2da8e3b92eefaf9b9f441c0beb25c79ffdea2d4",
+        "storage-requester.bin": "609ac03cee4d8f7e1e58eee27599af24adb56a22a2e547d1e41a9fde7c746a8d",
+        "storage-service.bin": "41f87d02493f6879da747cc6012e19ecc6833cfac655c32c7c85a2196cf178e9",
+        "storage-stream_disk.bin": "354fcd6c0b340bac5f84b076e614c977cfb1d52352b6489cb209b74ca9a0829c",
+        "system_service.bin": "1ba0710ad59f6d7be0e50a61f31ccafdc64e393697b58a4f7f31435e947c713e",
+        "tail.elf": "b56ce30d9cdd8759b2fc79fef7c34b58cf74eaeb526cfb1ca03ae6b5c3473c58",
+        "tmp_sample.bin": "b3a5384690d1649ba49309e057c0f868add71dcf37d4ffc6c8d0bebb3ee99c1c",
+        "touch.elf": "04465457aa9f24f4303481da8e7216e4f9afdc5d553b47cd1c2473678d3e3d3f",
+        "vi.elf": "ff00113a1701b2478e9777d66048e95cde73a45d81ff631882e355cef5a7e7e0",
+        "wc.elf": "48114a991a5c3319371edd94cf31d28d37071ba94b4e00b4b7f5c12cde4bbcdd"
+      },
+      "reused": 57,
+      "vi_compile_only": "2b74e312cdd04d3ecf1125f3dc9b13e99b860a1637599bf9b108f22989ab897e"
+    },
+    "x86_64-unknown-none": {
+      "closure": {
+        "components/libraries/command.rs": [
+          "100644",
+          "258df913bdac8a50baf7b14513fe720cd17fe6f7b0fbc2f238faaa1e9a983ce0"
+        ],
+        "components/libraries/console.rs": [
+          "100644",
+          "ec627d40cc5117046a7023cb85c0121cb33dd64d1856fade2ec2679479ca8078"
+        ],
+        "components/libraries/directory.rs": [
+          "100644",
+          "222bea8dc937db8aaebc14ed977c11a42ede5b768a8c04ea511aa782a0c11f08"
+        ],
+        "components/libraries/documentation.rs": [
+          "100644",
+          "347bfbdacb105bf4dbb1126f64043f7a1915adb5b073501ddc9971a499d04854"
+        ],
+        "components/libraries/documentation_iana.rs": [
+          "100644",
+          "c35f68e04eaf7298d8a205d2c680f7e9208c486c248ab10c7039c49dc1cccf80"
+        ],
+        "components/libraries/documentation_locale.rs": [
+          "100644",
+          "571d84ebce9734ed8cd46b8dc04d9ecca4045a22207fcab150ab50e95426083c"
+        ],
+        "components/libraries/lib.rs": [
+          "100644",
+          "0cc09db0e30fa7c199a8b0d9cf0b3a98ebf2d899deef1b6261739aa8398ce13f"
+        ],
+        "components/libraries/options.rs": [
+          "100644",
+          "a05a239dc072ff1de67e0bef36398bb16412417a4ce1b8b5480f47c409e180d1"
+        ],
+        "components/libraries/process.rs": [
+          "100644",
+          "003feb42a11a33ef0a71260e4501fcffd4e96fc11023f41ccc484ea2596af346"
+        ],
+        "components/libraries/terminal_key.rs": [
+          "100644",
+          "1990888129b9e7914f82afc2e189eb3d3016ebfced668b0b8b447cadd6aef3fa"
+        ],
+        "components/libraries/vi_wire.rs": [
+          "100644",
+          "6bf62a3bfc8fed3630abeb88bc91d31709aa860d1a65b55975c37a1f09ecaac0"
+        ],
+        "components/shell/aliases.rs": [
+          "100644",
+          "a509940b2c85e3a540fa22197fb17e806928180547d1f2dc934edb9d93c5ecfe"
+        ],
+        "components/shell/builtins.rs": [
+          "100644",
+          "f5bcb49e7999c3f10d62fc6166ecc41dded54d4b3cf4fd78bda2af51ff0dd7de"
+        ],
+        "components/shell/capabilities.rs": [
+          "100644",
+          "b60a62cbd78ce18cfe00b3ac46da4ffa167c68359af169498faf4a18d0afe5c5"
+        ],
+        "components/shell/completion.rs": [
+          "100644",
+          "2bc8138f8b273fbb810a88a6327569f40c1e64462891b9c7c98ea64fa9984392"
+        ],
+        "components/shell/doc_options.rs": [
+          "100644",
+          "0f0d2ef73edd6cbfef39433a516b89987728e4de2d28a51bd8b657805f320c92"
+        ],
+        "components/shell/executor.rs": [
+          "100644",
+          "8f092851ac0bda9d0e19d49c1aafbfe35d811cefc735eff090b713a20d4656e6"
+        ],
+        "components/shell/glob.rs": [
+          "100644",
+          "751c8eff8d47ea2e011231d1623aa17c668904cc54975a9928c00d93200a43f3"
+        ],
+        "components/shell/history.rs": [
+          "100644",
+          "564797dec43bf365067e82e3dbe1fa9a40e0ebe5ff04e26c1c32d64cbc07022c"
+        ],
+        "components/shell/input.rs": [
+          "100644",
+          "f0aa41660512fd6441566a4c3bdcb2c72fd77cc218a0024e24357addbb7c4c92"
+        ],
+        "components/shell/journal.rs": [
+          "100644",
+          "fa33882931354ebf7e8cef55ddb8572aedbb9e9ffc73c18ec39248b907fb7a4c"
+        ],
+        "components/shell/lexer.rs": [
+          "100644",
+          "76715b581e0f1881f219536ed556471cc5ef330a3b33673e485683e252827f18"
+        ],
+        "components/shell/line_editor.rs": [
+          "100644",
+          "3455f34ee3667013e980f980f762c5970857bb4c5e075398d0f982ceecf2404f"
+        ],
+        "components/shell/main.rs": [
+          "100644",
+          "c639f31d69ab96362f0503c44f33ff6cba707d8a713adc9cf7aa08b82d425505"
+        ],
+        "components/shell/manual.rs": [
+          "100644",
+          "d7d43b5444ecd067392d2cd518c47509a82b715419a8ed0521fb3beda3f3253d"
+        ],
+        "components/shell/netctl.rs": [
+          "100644",
+          "5691bf54728007debd2bc367feb18b99e59e766e3bc084acd08264999d06d770"
+        ],
+        "components/shell/netctl_command.rs": [
+          "100644",
+          "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044"
+        ],
+        "components/shell/parser.rs": [
+          "100644",
+          "9f248751d9ccaabcc6ad125ac983070c2898936ae35ff840891b6bef9fb50688"
+        ],
+        "components/shell/paths.rs": [
+          "100644",
+          "db5737f0f43b7ee4a222387f816bd5620d2bcfe3cfb3a04388955a412eb85fe9"
+        ],
+        "components/shell/screen_input.rs": [
+          "100644",
+          "42176b5d3801ccc0ca93fbe5c544e3d8efda4721a9c89dab44a9980b81313f39"
+        ],
+        "components/shell/script.rs": [
+          "100644",
+          "4839df82f181b7499240744e658c0ee017f8ebe48f07c53625c911bdb3e2d15c"
+        ],
+        "components/shell/services.rs": [
+          "100644",
+          "c07e6ce5d81bc05bb12a8dca6450afcf1ed967adc806ada162b48a693ec80905"
+        ],
+        "components/shell/vi.rs": [
+          "100644",
+          "c25dd4bf07048e2b12fa26086597cb204494f8ea465af49ef7bfd43866b1474c"
+        ],
+        "components/shell/vi_source.rs": [
+          "100644",
+          "f440d12d15b3eec8bc1e72c18c0b04c6448f01c4219bd420ce2e6612d7a39892"
+        ],
+        "components/vi/buffer.rs": [
+          "100644",
+          "4a407ef783717642105b1a3a7a213624433eef64ad1ea41e57bf387d93f4cba2"
+        ],
+        "components/vi/editor.rs": [
+          "100644",
+          "f34388e43351ae2ca46245f5d6756f28f7197c68c763f5bf0f057535515dfbda"
+        ],
+        "components/vi/gap.rs": [
+          "100644",
+          "78793ff92827acae49fbcf00b29c85087287d5ff438ade072b53a26f6df8b807"
+        ],
+        "components/vi/history.rs": [
+          "100644",
+          "ff0eba303ba4537215e21514dc2facec49e2fa8d7eda6ba7218658aa02bb5a68"
+        ],
+        "components/vi/main.rs": [
+          "100644",
+          "f051450d2a0cc307b14acea550a209ec498dfcb823d12c86c6e5ca7f377c8761"
+        ],
+        "components/vi/paging.rs": [
+          "100644",
+          "65cfaad3fab8a2fd8059ff4eaa16e9e2aeb9a9b232faba03a33758f16a86d209"
+        ],
+        "components/vi/screen.rs": [
+          "100644",
+          "ed6ee76b7be324ab0076f5ab54f490f93eea5b29eb9cf7f4ea4a4db93bafcb72"
+        ],
+        "components/vi/terminal.rs": [
+          "100644",
+          "820572b2263c3086335056b4cc98195d0bec08c7c6ca28a372b7a8ccf6276854"
+        ],
+        "novaOS/abi/bulk_call.rs": [
+          "100644",
+          "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3"
+        ],
+        "novaOS/abi/file_tx.rs": [
+          "100644",
+          "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6"
+        ],
+        "novaOS/abi/files.rs": [
+          "100644",
+          "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b"
+        ],
+        "novaOS/abi/generated/instances.rs": [
+          "100644",
+          "201c2fd600bb5f52163fa84b3ec0c2b70222feb48270378e74325d67ab71203e"
+        ],
+        "novaOS/abi/generated/terminal.rs": [
+          "100644",
+          "5a874573804c8149c2c1c3589888cf57e0cfcffd673020d74b8b4cc3eff3023e"
+        ],
+        "novaOS/abi/instances.rs": [
+          "100644",
+          "498b76618a60fe59784ff0e4258cd5e016754363cb9b9c03814b9922b7b5112e"
+        ],
+        "novaOS/abi/native.rs": [
+          "100644",
+          "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7"
+        ],
+        "novaOS/abi/net_auto.rs": [
+          "100644",
+          "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae"
+        ],
+        "novaOS/abi/net_config.rs": [
+          "100644",
+          "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926"
+        ],
+        "novaOS/abi/service_caps.rs": [
+          "100644",
+          "e94e782ae9225ef758855ef4a27f01c707106039b2f22e2e1e6c8750e5ddc876"
+        ],
+        "novaOS/abi/service_process.rs": [
+          "100644",
+          "2527242ef44157f7c0b0f00db89cccc5154dd0a6400d0e220cf661bab2ed5e2e"
+        ],
+        "novaOS/abi/tcp.rs": [
+          "100644",
+          "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c"
+        ],
+        "novaOS/abi/terminal.rs": [
+          "100644",
+          "10a674e5ade4f93d9a82d3e33bc8ee539443a32b2b116a33cffaa31c50aa4952"
+        ],
+        "novaOS/abi/udp.rs": [
+          "100644",
+          "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54"
+        ],
+        "novaOS/libs/nova-system/src/files.rs": [
+          "100644",
+          "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246"
+        ],
+        "novaOS/libs/nova-system/src/files/transactions.rs": [
+          "100644",
+          "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f"
+        ],
+        "novaOS/libs/nova-system/src/ipc.rs": [
+          "100644",
+          "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883"
+        ],
+        "novaOS/libs/nova-system/src/lib.rs": [
+          "100644",
+          "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c"
+        ],
+        "novaOS/libs/nova-system/src/network.rs": [
+          "100644",
+          "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890"
+        ],
+        "novaOS/libs/nova-system/src/process.rs": [
+          "100644",
+          "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7"
+        ],
+        "novaOS/libs/nova-system/src/sync.rs": [
+          "100644",
+          "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6"
+        ],
+        "novaOS/libs/nova-system/src/tcp.rs": [
+          "100644",
+          "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f"
+        ],
+        "novaOS/libs/nova-system/src/thread.rs": [
+          "100644",
+          "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7"
+        ],
+        "novaOS/libs/nova-system/src/udp.rs": [
+          "100644",
+          "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33"
+        ],
+        "novaOS/tests/vi_memoire.rs": [
+          "100644",
+          "e2bd79555c1b527d202d33dae5299cf35d2529d0f5ab5f20fe9982b157b92732"
+        ],
+        "novaOS/user/gate.rs": [
+          "100644",
+          "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e"
+        ],
+        "novaOS/user/heap.rs": [
+          "100644",
+          "dd44c5d0c16dcdc65f6b8ff5ca9d36408e7d1fbff22e67b6c5503e09a3c59524"
+        ],
+        "novaOS/user/services/journal_wire.rs": [
+          "100644",
+          "74934fbc75dde9dcc08ce43ce72281fb11a86003eb0f649bfa6800120126bc5b"
+        ],
+        "novaOS/user/services/protocol.rs": [
+          "100644",
+          "352566d9b732ef76aab8939cf9dc93a1ec48e971ef89e6f628c97c55ded5e454"
+        ],
+        "novaOS/user/storage/client_io.rs": [
+          "100644",
+          "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1"
+        ],
+        "novaOS/user/storage/file_transactions.rs": [
+          "100644",
+          "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237"
+        ],
+        "novaOS/user/storage/fileapi.rs": [
+          "100644",
+          "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd"
+        ],
+        "novaOS/user/storage/runtime.rs": [
+          "100644",
+          "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+        ]
+      },
+      "nova_cli_rlib": "81c9bc7e46d28330db30f380bc9e79cdb310ea436ff02c2b6899d95cc25d4b1f",
+      "products": {
+        "cache_client_test.bin": "d084607ad358c0a7f009e1fbf092dc21b7fa8e3b80ce2e38afc5082e2b58ccce",
+        "cat.elf": "80c0ec5aca19f70f5113f0745de8319657d38ac60c501eede39a2b8c14075d71",
+        "cli_catalog.rs": "648e71a1b232c774b6ce84a3ffde5cb433c385daefab6971fbae187a7e1ef2b5",
+        "cp.elf": "07856121c2ff7f350aefb823e0a816557bb8485a71ff01ec04a45e4bd7fb59d0",
+        "demo.bin": "fb5d57263bc8d8f971eb8f70655975f41090129348b067b163d3b45e0dc6f3b3",
+        "deps/libbitflags-f1ac1f9b45f493ef.rlib": "b4596277a0723309c672fdbe31ebb4b10d03b7802e5b8796e108f70b3cb44198",
+        "deps/libblock_buffer-9eb963ac95001252.rlib": "7e2ac249b384d8e7eed2a551836c68b9c9d32472dcb43e7386930aaf26961f2e",
+        "deps/libcfg_if-231de6afe8323b0d.rlib": "9f6181e1f38cd32b969cfbf07b5e29cb75ad1eee2abaaba95737b8322bc24c75",
+        "deps/libcpufeatures-1f729e16a263e84f.rlib": "161f8c6c97d4de20da98c5cfe4a5cf6c3981fbee81772d15da1241d3a21faa34",
+        "deps/libcrypto_common-fa384d4327cd98d5.rlib": "f02d71bd4ce1560a97df22df317fdf219edb71d79a0ff3d04bee4d7c095df185",
+        "deps/libdigest-fd35717fcc426f83.rlib": "03a5158adf63f2fd76f58645a3b5c18e5cd9cf5af3a0ddb2943e7c1134ea4af9",
+        "deps/libfont8x8-ee94749b03441254.rlib": "d5b46bac48f3a8e3d43658c51fc77730c801a9a7154639ba8997049843bb806b",
+        "deps/libgeneric_array-3a0142ef5191be71.rlib": "5e0d168e98e355a766957873ce5a4c393571adcc8b75695fd4edf00789321737",
+        "deps/liblimine-8286f5d3186e3282.rlib": "0600e7c8d9a350ed13fa531f52a052b4e5aa5b47d8e4d9bce230ea1eaf21b60d",
+        "deps/libnova_system-89fbc1889b930622.rlib": "e9744e309f42f698e5c516c8ce9c8fa28cd063c768ff77fafe54b39ff8e6490d",
+        "deps/libnovaos_vtd_multi-d28f7cb6e20a8f07.rlib": "78216c232044be1838b53181498628ce6ee26a8f5726f5320d974ae3a6c6a98c",
+        "deps/libpc_keyboard-7e10db08adc80501.rlib": "85f8b49f346859f245cd0c0305dce4adb992ad2b2792ba7c460c46175ba16272",
+        "deps/libsha2-c992e1fb72a7a6f4.rlib": "cdb261471993559302a5412e881aa9fb37ae7af7a6ef12eeee77a61067a6ebc4",
+        "deps/libtypenum-a2c3af8ee84919b4.rlib": "31085ec8726e33e9b2c3e43bbc29edaa43e7fe8f48f7437603578a9e6335660d",
+        "devices.bin": "7203b28626458020ecc34e6863908df708f775de8223e5c45d4e0e2532cbc01e",
+        "head.elf": "1c1e0ab29304925de036c2d0a9029fc86b3d38759af87883e5439fc2f9afca91",
+        "instance_manager.bin": "cf512b8dabb18a8753b235ff281d25c2dc436ecffc284371026df9119200beb2",
+        "instance_sample.bin": "dc90e422a435e0c984b5a370d5af4484933ed028dcbd5f13e27a50e76d3550e8",
+        "ipc.bin": "40710a861f32a94b6085ce001bdb5f2bb643001b413c0f72b717d68c9d15dd21",
+        "journal_service.bin": "30a91bf0654cc96ac559757df21d0039c633959eeeccb506b193d6d3f90a8510",
+        "libnova_system.rlib": "e9744e309f42f698e5c516c8ce9c8fa28cd063c768ff77fafe54b39ff8e6490d",
+        "ls.elf": "3c664ea92e179997306372372986c8677315670db5e74484b943daa5b46fb007",
+        "mkdir.elf": "c793b1497005fcc7dbce62f22c144cdba5b0c8a588a1ffe022f71bae4efaadb0",
+        "more.elf": "1734f8561d60161a81a25ae51aa3741f8e1373a0b8e095083585e2e9d6294e55",
+        "mv.elf": "69adbf276a6a5428ef6c8fce468203b8f6fa59f2a9935c926973ac82f76d87be",
+        "novaos": "1f686c7e1f8bdc922c2c3c9949732317cc6bebd652c2425dd441726872aa9214",
+        "nsh.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "pipe_compute.bin": "2f3b1d4bafc7bb57b20e1abce2dc66348f343103f6ed5303b773ec06575a3762",
+        "probe.elf": "32611d54658f86f8bd015a509b76327c6869be903efe94f0db66aff53ad6589a",
+        "pwd.elf": "f57404aeb38b7a39b7a214fc5fc50776233d030570828d24a0ded7aaf826f7f4",
+        "rm.elf": "a544fad7f88ec1e59351bebfe132a8527041b15b4d80672d49f9cdfee04e2bdd",
+        "rmdir.elf": "1d4173c838192e41139059d382c98a62e134156be4d710269d873edf3474c781",
+        "service_control_test.bin": "2a70f4882001bb6468d4d913bb84f076eca62fa1166e013e138b813fb7dd63be",
+        "service_manager.bin": "ecae0a2b8580fe3ad1c2ab9f0c5e9c50d0bf4bd2c860a34739ffc79983667c87",
+        "shell.elf": "3ba4f27ecc58a188bbf73131879e2568e6424853cf1513fe6e699aeb58e369e4",
+        "storage-client.bin": "2dc77e54609a21210ee63e7693d2e51694bc583647787944b29b2679f47c8d6d",
+        "storage-control.bin": "4367c4d86896c134b9db69bb5d64ff553227272f00b528ac73fa488af232c8ac",
+        "storage-disk.bin": "61e96d1eff1477e62da4484a20834867f1c30c1bebe8dd6f200c2ea6b5b23861",
+        "storage-failure.bin": "82ea8ed690f059bd5182181150ff66059a0cb7f318eaa8df168a3061e5381d17",
+        "storage-fileclient.bin": "d90a41a85027b289de16c850d497aab03d37f89f470bc8817f967c3f3685c56f",
+        "storage-managed.bin": "17e9b292da6040821e714cd141237e9f481c0e9c17991d21dbf58100976e71c2",
+        "storage-media.bin": "2188aa76bafbc43ff070c5fcdde79c9d075989ba4f6c775db1c0b5ee85b47988",
+        "storage-relay.bin": "131aa5991913eefd94857e35f8ce5056a4fce06317c498d2974304973c197b98",
+        "storage-requester.bin": "aa9b348f9f63e2a7f1196bb477bc34f33d5c03cbb3ad5df29dd93b1e895a57b3",
+        "storage-service.bin": "d90ae2cce8d46b999e5171df47f605e18f07c71282fce7a02debda5da274f1ac",
+        "storage-stream_disk.bin": "d85724858203c2c33ab7e3eb4259d2766ea2532229f7e35e92df6a3465343908",
+        "system_service.bin": "cd56cbc6241fbd03f4172c77c8be07429f8820ecf73b2f1a1c9bb677c3996e5b",
+        "tail.elf": "fc36e4deb6a6f958d50ff7d6d0e35c986e53b06b359ab54e6214c6bc137024b3",
+        "tmp_sample.bin": "21d13b7e5da099752d0a9a7d07a5d5705d4ee09dee69cf9387cb5af7c9c73ca2",
+        "touch.elf": "7cce68c5d52e1a6bd2d21d7a8b58df5071200c337f02433ada19cfd32877795c",
+        "vi.elf": "e4e0a755a2ac0d993506099cf137f135f54bad8d257f52ad0bfb627d52055d59",
+        "wc.elf": "8e7ea0b128ccddbef1b2a772f5cd212c880cfb6e47c61a950462671f332d4f28"
+      },
+      "reused": 59,
+      "vi_compile_only": "d8ab3318ec47920b29a0bbdcb8897be6b4f9996045b43c2a36a25c3131ee0e0b"
+    }
+  },
+  "overlay": {
+    "assembled_inputs": {
+      "files": 8180,
+      "sha256": "72d6071a0a9509c667ec19088249348a2a5bd79940f1bfe58d3d961e56f9546e"
+    },
+    "inventory_sha256": "0046f6e4f480a5f3197a145348b44763756db05e1fc37f44b8e9fa3d4094ecd7",
+    "lock_sha256": "3d91f8f0a7a76ddf5752416ac3c8736c31d62b8ae3d093a827da2d8d358d25ca",
+    "mixed_sha256": "d08722feae2e767ddcfef53523cb81402202f30bd78bd8ce8fab6d9b1735a5c9",
+    "projection": "ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+    "system_sha256": "c302a95c1ca8f6b1d124aa1d45edf2212bd087eeacbf896b101786253aa50588",
+    "tree": "66937db89e8987caac97486e5c9c59c7c471bd73"
+  },
+  "projection": "ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+  "readers_rebuilt_against_previous": {
+    "aarch64-unknown-none-softfloat/client": {
+      "cfg": [
+        "ethernet_ipv4",
+        "ethernet_82574"
+      ],
+      "elf": "970300cb894a8e07cf71711d8a86e94de43b77e178c037ad11c39d5b39010bc2",
+      "inputs": {
+        "components/shell/netctl_command.rs": "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044",
+        "novaOS/abi/bulk_call.rs": "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3",
+        "novaOS/abi/file_tx.rs": "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6",
+        "novaOS/abi/files.rs": "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b",
+        "novaOS/abi/native.rs": "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7",
+        "novaOS/abi/net_auto.rs": "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae",
+        "novaOS/abi/net_config.rs": "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926",
+        "novaOS/abi/tcp.rs": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c",
+        "novaOS/abi/udp.rs": "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54",
+        "novaOS/libs/nova-system/src/files.rs": "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246",
+        "novaOS/libs/nova-system/src/files/transactions.rs": "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f",
+        "novaOS/libs/nova-system/src/ipc.rs": "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883",
+        "novaOS/libs/nova-system/src/lib.rs": "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c",
+        "novaOS/libs/nova-system/src/network.rs": "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890",
+        "novaOS/libs/nova-system/src/process.rs": "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7",
+        "novaOS/libs/nova-system/src/sync.rs": "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6",
+        "novaOS/libs/nova-system/src/tcp.rs": "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f",
+        "novaOS/libs/nova-system/src/thread.rs": "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7",
+        "novaOS/libs/nova-system/src/udp.rs": "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33",
+        "novaOS/tests/ethernet_v1/wire.rs": "fc80381fbc5be2a68f1c3c915abb91fc6903f1a610fb0481f085157f1ea51d10",
+        "novaOS/user/ethernet/alea_transport.rs": "0d1ededcb92194ac6006c8c48e21910b9b6bb06f839a1cf949bb168b2a8c1d28",
+        "novaOS/user/ethernet/auto_link.rs": "d739a64adf7620a773860a65e4d02c36873507c44af9a2e31b74e9f7d0633fda",
+        "novaOS/user/ethernet/baux_pci.rs": "69cac6aa54d1f5593cf4bc8e52c58e805bf0704bb2cee513fb814fb09cb144ff",
+        "novaOS/user/ethernet/canal.rs": "7939d3ae022cba0c1a9adf4eb432c329bc59a9323d968494fa831a3a180414c6",
+        "novaOS/user/ethernet/client.rs": "a6e46168f606b540b59b72f40a30219b0f8db6e83b64efc3d0dec35c0c8fdd40",
+        "novaOS/user/ethernet/config_link.rs": "2b396768106fc8c564cadb0b5135791c58de19c0bf3517aa904192eb0e2b1f2c",
+        "novaOS/user/ethernet/dhcp.rs": "b01e309cfe8ca485dc4975463c8bbe78b086142e712eae90aec75b2360b2490e",
+        "novaOS/user/ethernet/dialogue_pci.rs": "e5748c62a34179d3013de97ee7ad27dd3128d5c6f31042a3310d25dffd065764",
+        "novaOS/user/ethernet/dns.rs": "926cfdaacb74a46cbd31ef625edef0ee2d2b603976b90b0216cb413b2037b98b",
+        "novaOS/user/ethernet/echo.rs": "d51e494fa35fd0645978df4f62c1f4a46b349be5199173640b323713f203b422",
+        "novaOS/user/ethernet/echo_state.rs": "f1a720d18a97d1385a526629ce33d2077de35ec9b67ddda9b00e838bce85ec8d",
+        "novaOS/user/ethernet/ecoute_pci.rs": "69ee6ac4b8e8b80947af8d19fd79c35e952b2ba3a59563dc235a25d9e0c4bfc9",
+        "novaOS/user/ethernet/flux_pci.rs": "6cc7a3daf3784d2ab918f90f4781b6cb5303b0819d779ffac644ddda56ff28cb",
+        "novaOS/user/ethernet/ipv4.rs": "67fe2d983ce8fee87d31934df04fcf88d1d2a0be9f38986ed3741f8e37ce7f91",
+        "novaOS/user/ethernet/lot.rs": "edcf9e55fed4f6a83049d337ed6da4cbfe5cfb281b72abd92cd5e883f3c098a1",
+        "novaOS/user/ethernet/net_stack.rs": "e6681efdd1650376725805926de946529872ae67b550fd3fd62352b99d146280",
+        "novaOS/user/ethernet/net_wire.rs": "cba7a0a8b59b111cd4746f62c9692c803b7be46d58d414363814f2902a57ae7b",
+        "novaOS/user/ethernet/routeur_pci.rs": "0640a78c6fe26cd49b12b3a82752e3edba192aea3cd072ae430edea51c7033f6",
+        "novaOS/user/ethernet/suite_82574.rs": "6b99ab569dffce78be67dc253da2603f0ae3a5908a7625c9b41e557d131d93cb",
+        "novaOS/user/ethernet/tcp_session.rs": "6330e50f4357473ec25247900a81c34786b43e8f6cd2edd2e2dd25311d300e62",
+        "novaOS/user/ethernet/tcp_stream.rs": "7e940b5b6e0b717921898324502fb36b005a8b804681c901d46cc0d67099fb59",
+        "novaOS/user/ethernet/tcp_wire.rs": "656d5cefab828b2219311d251b59b985d8e0e8c76492dbbed2a450811e3c370f",
+        "novaOS/user/ethernet/udp_82574.rs": "ed6b4521cbe3578cbf81c3f43a2d88e3aaf9d6082311ae52b9b2a5333fc4013c",
+        "novaOS/user/ethernet/udp_session.rs": "eb7d8741068299770d828a89c53f3408fed13be4408d7df27b26d45b4f8c7f37",
+        "novaOS/user/ethernet/udp_wire.rs": "d4556f821692d65c202fc8a8a6ffd2d38d261db4516630f8cd57990efb7c1454",
+        "novaOS/user/gate.rs": "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e",
+        "novaOS/user/novafs/service.ld": "3dc03d12d3cb8322b06444be365778c0215ac295c40af44e6b9ce08045090e6e",
+        "novaOS/user/storage/client_io.rs": "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1",
+        "novaOS/user/storage/file_transactions.rs": "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237",
+        "novaOS/user/storage/fileapi.rs": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd",
+        "novaOS/user/storage/runtime.rs": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+      },
+      "sdk": "ff85857cdd01251b9f5c7c3c34e2cc32caffdb0310d431521096ae622a4f5c89"
+    },
+    "aarch64-unknown-none-softfloat/config_app": {
+      "cfg": [
+        "ethernet_config",
+        "ethernet_tcp"
+      ],
+      "elf": "ff2558eec26c675d80ac3ee725f25fac1cb9a01d124ead4b3ff02eb6233296ef",
+      "inputs": {
+        "components/shell/netctl_command.rs": "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044",
+        "novaOS/abi/bulk_call.rs": "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3",
+        "novaOS/abi/file_tx.rs": "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6",
+        "novaOS/abi/files.rs": "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b",
+        "novaOS/abi/native.rs": "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7",
+        "novaOS/abi/net_auto.rs": "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae",
+        "novaOS/abi/net_config.rs": "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926",
+        "novaOS/abi/tcp.rs": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c",
+        "novaOS/abi/udp.rs": "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54",
+        "novaOS/libs/nova-system/src/files.rs": "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246",
+        "novaOS/libs/nova-system/src/files/transactions.rs": "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f",
+        "novaOS/libs/nova-system/src/ipc.rs": "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883",
+        "novaOS/libs/nova-system/src/lib.rs": "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c",
+        "novaOS/libs/nova-system/src/network.rs": "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890",
+        "novaOS/libs/nova-system/src/process.rs": "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7",
+        "novaOS/libs/nova-system/src/socket_ffi.rs": "ff947a17f8b213be99961e39f60e3b49ec2f7f7783e15b80662ae6c4c44140b9",
+        "novaOS/libs/nova-system/src/sync.rs": "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6",
+        "novaOS/libs/nova-system/src/tcp.rs": "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f",
+        "novaOS/libs/nova-system/src/thread.rs": "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7",
+        "novaOS/libs/nova-system/src/udp.rs": "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33",
+        "novaOS/libs/nova-system/src/udp_ffi.rs": "ce5d8ce9732cd6d9b6583669f1b22f7848a807b7a8e4898448a10c890a9af722",
+        "novaOS/user/ethernet/config_app.rs": "7417e6c52263c38d8a69648a5b572aedc495d90e8945089ac3c8e312875f1a4c",
+        "novaOS/user/ethernet/tcp_app.rs": "b480a764395381e25366c65b1ba002a444db76ce935315c8f8fa35c36815e1d7",
+        "novaOS/user/gate.rs": "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e",
+        "novaOS/user/novafs/service.ld": "3dc03d12d3cb8322b06444be365778c0215ac295c40af44e6b9ce08045090e6e",
+        "novaOS/user/storage/client_io.rs": "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1",
+        "novaOS/user/storage/file_transactions.rs": "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237",
+        "novaOS/user/storage/fileapi.rs": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd",
+        "novaOS/user/storage/runtime.rs": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+      },
+      "sdk": "fb73272d087cce38ed56b23b8b5afb2fde983de565e45f17635e04f7f735aab0"
+    },
+    "x86_64-unknown-none/client": {
+      "cfg": [
+        "ethernet_ipv4",
+        "ethernet_82574"
+      ],
+      "elf": "9646a6e5a99757dc1603a254ac530cc110245aa26d7d9aac5c2b9b40b4e4282b",
+      "inputs": {
+        "components/shell/netctl_command.rs": "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044",
+        "novaOS/abi/bulk_call.rs": "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3",
+        "novaOS/abi/file_tx.rs": "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6",
+        "novaOS/abi/files.rs": "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b",
+        "novaOS/abi/native.rs": "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7",
+        "novaOS/abi/net_auto.rs": "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae",
+        "novaOS/abi/net_config.rs": "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926",
+        "novaOS/abi/tcp.rs": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c",
+        "novaOS/abi/udp.rs": "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54",
+        "novaOS/libs/nova-system/src/files.rs": "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246",
+        "novaOS/libs/nova-system/src/files/transactions.rs": "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f",
+        "novaOS/libs/nova-system/src/ipc.rs": "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883",
+        "novaOS/libs/nova-system/src/lib.rs": "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c",
+        "novaOS/libs/nova-system/src/network.rs": "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890",
+        "novaOS/libs/nova-system/src/process.rs": "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7",
+        "novaOS/libs/nova-system/src/sync.rs": "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6",
+        "novaOS/libs/nova-system/src/tcp.rs": "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f",
+        "novaOS/libs/nova-system/src/thread.rs": "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7",
+        "novaOS/libs/nova-system/src/udp.rs": "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33",
+        "novaOS/tests/ethernet_v1/wire.rs": "fc80381fbc5be2a68f1c3c915abb91fc6903f1a610fb0481f085157f1ea51d10",
+        "novaOS/user/ethernet/alea_transport.rs": "0d1ededcb92194ac6006c8c48e21910b9b6bb06f839a1cf949bb168b2a8c1d28",
+        "novaOS/user/ethernet/auto_link.rs": "d739a64adf7620a773860a65e4d02c36873507c44af9a2e31b74e9f7d0633fda",
+        "novaOS/user/ethernet/baux_pci.rs": "69cac6aa54d1f5593cf4bc8e52c58e805bf0704bb2cee513fb814fb09cb144ff",
+        "novaOS/user/ethernet/canal.rs": "7939d3ae022cba0c1a9adf4eb432c329bc59a9323d968494fa831a3a180414c6",
+        "novaOS/user/ethernet/client.rs": "a6e46168f606b540b59b72f40a30219b0f8db6e83b64efc3d0dec35c0c8fdd40",
+        "novaOS/user/ethernet/config_link.rs": "2b396768106fc8c564cadb0b5135791c58de19c0bf3517aa904192eb0e2b1f2c",
+        "novaOS/user/ethernet/dhcp.rs": "b01e309cfe8ca485dc4975463c8bbe78b086142e712eae90aec75b2360b2490e",
+        "novaOS/user/ethernet/dialogue_pci.rs": "e5748c62a34179d3013de97ee7ad27dd3128d5c6f31042a3310d25dffd065764",
+        "novaOS/user/ethernet/dns.rs": "926cfdaacb74a46cbd31ef625edef0ee2d2b603976b90b0216cb413b2037b98b",
+        "novaOS/user/ethernet/echo.rs": "d51e494fa35fd0645978df4f62c1f4a46b349be5199173640b323713f203b422",
+        "novaOS/user/ethernet/echo_state.rs": "f1a720d18a97d1385a526629ce33d2077de35ec9b67ddda9b00e838bce85ec8d",
+        "novaOS/user/ethernet/ecoute_pci.rs": "69ee6ac4b8e8b80947af8d19fd79c35e952b2ba3a59563dc235a25d9e0c4bfc9",
+        "novaOS/user/ethernet/flux_pci.rs": "6cc7a3daf3784d2ab918f90f4781b6cb5303b0819d779ffac644ddda56ff28cb",
+        "novaOS/user/ethernet/ipv4.rs": "67fe2d983ce8fee87d31934df04fcf88d1d2a0be9f38986ed3741f8e37ce7f91",
+        "novaOS/user/ethernet/lot.rs": "edcf9e55fed4f6a83049d337ed6da4cbfe5cfb281b72abd92cd5e883f3c098a1",
+        "novaOS/user/ethernet/net_stack.rs": "e6681efdd1650376725805926de946529872ae67b550fd3fd62352b99d146280",
+        "novaOS/user/ethernet/net_wire.rs": "cba7a0a8b59b111cd4746f62c9692c803b7be46d58d414363814f2902a57ae7b",
+        "novaOS/user/ethernet/routeur_pci.rs": "0640a78c6fe26cd49b12b3a82752e3edba192aea3cd072ae430edea51c7033f6",
+        "novaOS/user/ethernet/suite_82574.rs": "6b99ab569dffce78be67dc253da2603f0ae3a5908a7625c9b41e557d131d93cb",
+        "novaOS/user/ethernet/tcp_session.rs": "6330e50f4357473ec25247900a81c34786b43e8f6cd2edd2e2dd25311d300e62",
+        "novaOS/user/ethernet/tcp_stream.rs": "7e940b5b6e0b717921898324502fb36b005a8b804681c901d46cc0d67099fb59",
+        "novaOS/user/ethernet/tcp_wire.rs": "656d5cefab828b2219311d251b59b985d8e0e8c76492dbbed2a450811e3c370f",
+        "novaOS/user/ethernet/udp_82574.rs": "ed6b4521cbe3578cbf81c3f43a2d88e3aaf9d6082311ae52b9b2a5333fc4013c",
+        "novaOS/user/ethernet/udp_session.rs": "eb7d8741068299770d828a89c53f3408fed13be4408d7df27b26d45b4f8c7f37",
+        "novaOS/user/ethernet/udp_wire.rs": "d4556f821692d65c202fc8a8a6ffd2d38d261db4516630f8cd57990efb7c1454",
+        "novaOS/user/gate.rs": "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e",
+        "novaOS/user/novafs/service.ld": "3dc03d12d3cb8322b06444be365778c0215ac295c40af44e6b9ce08045090e6e",
+        "novaOS/user/storage/client_io.rs": "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1",
+        "novaOS/user/storage/file_transactions.rs": "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237",
+        "novaOS/user/storage/fileapi.rs": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd",
+        "novaOS/user/storage/runtime.rs": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+      },
+      "sdk": "db5d1317085dbf9173aac7ce63fd580b8540bf726b0821b5f1d643b16afb611e"
+    },
+    "x86_64-unknown-none/config_app": {
+      "cfg": [
+        "ethernet_config",
+        "ethernet_tcp"
+      ],
+      "elf": "b482c7a21fcd0257625e0a52a1eaff1f3aa4fe771411f64d3a54d8c1dac70dee",
+      "inputs": {
+        "components/shell/netctl_command.rs": "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044",
+        "novaOS/abi/bulk_call.rs": "593f687d53e409fc4f39495170fd8360959e8a55d0a10b098774459a0b44b6c3",
+        "novaOS/abi/file_tx.rs": "887c3c0ed5c3066a6fb5e678a1c82c492c33850b8670708e53358f3e8be161b6",
+        "novaOS/abi/files.rs": "a4d60efae254fc3db7d62ec2079d1d0262c647992ccb38c15dbfa4f218264d4b",
+        "novaOS/abi/native.rs": "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7",
+        "novaOS/abi/net_auto.rs": "036521f02154bb98349bee7c14b71402bb50c5e100939e776f1d8337ac4127ae",
+        "novaOS/abi/net_config.rs": "e17a5e075fee2966d3add55e55c770e6bf88faa2e0026b735a06d000864f0926",
+        "novaOS/abi/tcp.rs": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c",
+        "novaOS/abi/udp.rs": "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54",
+        "novaOS/libs/nova-system/src/files.rs": "140b4cedf74fb327b62632f6ce47136150530852804a04488f8fc095acf39246",
+        "novaOS/libs/nova-system/src/files/transactions.rs": "ec4a34f362c7a3384644920ca0afa0780bbbf2a9de7010cac4a7e72f6b22ff0f",
+        "novaOS/libs/nova-system/src/ipc.rs": "4f4abde92da3743005d5d19f4c8e993aaebc6ab43d9ecfd404d74986cd763883",
+        "novaOS/libs/nova-system/src/lib.rs": "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c",
+        "novaOS/libs/nova-system/src/network.rs": "86c940d17c131170ff7a9e37a6c132aca7dad8d4f3e05829b3fbaacebaced890",
+        "novaOS/libs/nova-system/src/process.rs": "971a14f198f9aeb7de4bf3fc2a771cf766a8b4572de287a43e96d10da32230a7",
+        "novaOS/libs/nova-system/src/socket_ffi.rs": "ff947a17f8b213be99961e39f60e3b49ec2f7f7783e15b80662ae6c4c44140b9",
+        "novaOS/libs/nova-system/src/sync.rs": "4acfca08a0c33dbbdbd860440a8de446601f6cf7c5d264718e16745ad9279fe6",
+        "novaOS/libs/nova-system/src/tcp.rs": "03ec603aa7795613ad11741455a4f6dcc622bc0d8fecaf5b10bc6c30874a033f",
+        "novaOS/libs/nova-system/src/thread.rs": "ec0620fda4c42d7b7280ab5083c25361baa835703ce479e1c99dd3cb53d0dae7",
+        "novaOS/libs/nova-system/src/udp.rs": "c6f1ce3ed9be660f4f62ad95b2da572f5fa1ab80dee10edbb0c7308a7e66cf33",
+        "novaOS/libs/nova-system/src/udp_ffi.rs": "ce5d8ce9732cd6d9b6583669f1b22f7848a807b7a8e4898448a10c890a9af722",
+        "novaOS/user/ethernet/config_app.rs": "7417e6c52263c38d8a69648a5b572aedc495d90e8945089ac3c8e312875f1a4c",
+        "novaOS/user/ethernet/tcp_app.rs": "b480a764395381e25366c65b1ba002a444db76ce935315c8f8fa35c36815e1d7",
+        "novaOS/user/gate.rs": "584b7c2828190c8b4a33a6722d948cb013454612016e1ec97dc315efef2b6b8e",
+        "novaOS/user/novafs/service.ld": "3dc03d12d3cb8322b06444be365778c0215ac295c40af44e6b9ce08045090e6e",
+        "novaOS/user/storage/client_io.rs": "062f449a9dc6af93e38bbb5a0fdcecc087d5e3a409959dd322436892c58fd8f1",
+        "novaOS/user/storage/file_transactions.rs": "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237",
+        "novaOS/user/storage/fileapi.rs": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd",
+        "novaOS/user/storage/runtime.rs": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+      },
+      "sdk": "865a785319b30c504f599be0f5a4df9d1a604e8fc02dd748d33ce6facce818cc"
+    }
+  },
+  "records": {
+    "18148241348f8cff5bb464efe467b39a5eb64349:components/raccordement/novashell/evidence/comparison.json": "7aaaa847b60bcbd9a43059ef0f07569b6ae24c0b76be182ee967ee357f218cb9",
+    "18148241348f8cff5bb464efe467b39a5eb64349:components/raccordement/novashell/evidence/network.json": "a40df2853bf31550c00715f41880d0904763979643e9e20e3cdb7fde78c4b14f",
+    "18148241348f8cff5bb464efe467b39a5eb64349:components/raccordement/novashell/retrait/evidence/comparison.json": "ec8a931c2e1a5f20b43af5bf4ae42ebfac715d7e9cf5fdb290d732e71e3b844a",
+    "b9e283e801f67ebc536d7ae235f768375cd03da3:migration/evidence/cache.json": "6c172b05089ef22e5ff9474a8aa57591faec0f2800de28419f8837acf42f44da",
+    "b9e283e801f67ebc536d7ae235f768375cd03da3:migration/evidence/comparison.json": "98ba317bfae319d9d4fcb1e0d928c5a7f3001ea6ad6cfada5c3fe647fe20e929"
+  },
+  "system": "c302a95c1ca8f6b1d124aa1d45edf2212bd087eeacbf896b101786253aa50588",
+  "tools": {
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "clang_registry": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "git": "git version 2.56.1",
+    "make": "GNU Make 3.81\nCopyright (C) 2006  Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A\nPARTICULAR PURPOSE.\n\nThis program built for i386-apple-darwin11.3.0",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+  }
+}

@@ -1,0 +1,207 @@
+[
+  {
+    "case": "empty repository",
+    "expected": "missing locked revision",
+    "invoked_make": false
+  },
+  {
+    "case": "missing blob despite historical copy",
+    "expected": "59db0d36b1e23ceeb386e57f045906840a889b02",
+    "invoked_make": false
+  },
+  {
+    "case": "false loose blob",
+    "expected": "net object",
+    "invoked_make": false
+  },
+  {
+    "case": "false commit",
+    "expected": "missing locked revision ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+    "invoked_make": false
+  },
+  {
+    "case": "false tree",
+    "expected": "hash mismatch 66937db89e8987caac97486e5c9c59c7c471bd73",
+    "invoked_make": false
+  },
+  {
+    "case": "dirty checkout ignored",
+    "expected": "accept",
+    "invoked_make": false
+  },
+  {
+    "case": "occupied output",
+    "expected": "occupied destination",
+    "invoked_make": false
+  },
+  {
+    "case": "valid gate",
+    "expected": "accept",
+    "invoked_make": true
+  },
+  {
+    "case": "missing repository",
+    "expected": "No such file",
+    "invoked_make": false
+  },
+  {
+    "case": "wrong repository",
+    "expected": "missing locked revision",
+    "invoked_make": false
+  },
+  {
+    "case": "edited input",
+    "expected": "net input",
+    "invoked_make": false
+  },
+  {
+    "case": "changed mode",
+    "expected": "net input",
+    "invoked_make": false
+  },
+  {
+    "case": "missing assembled file",
+    "expected": "novaOS/user/ethernet/config_app.rs",
+    "invoked_make": false
+  },
+  {
+    "case": "symlink",
+    "expected": "linked path",
+    "invoked_make": false
+  },
+  {
+    "case": "hardlink",
+    "expected": "unsafe type",
+    "invoked_make": false
+  },
+  {
+    "case": "extra source",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "shared network parser modified",
+    "expected": "system source inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "wrong receipt",
+    "expected": "invalid receipt",
+    "invoked_make": false
+  },
+  {
+    "case": "missing receipt",
+    "expected": ".novanet.json",
+    "invoked_make": false
+  },
+  {
+    "case": "extra system input",
+    "expected": "system source inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/kernel/build.rs",
+    "expected": "system source inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/user/storage/runtime.rs",
+    "expected": "system source inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/user/ethernet/backend.rs",
+    "expected": "net input",
+    "invoked_make": false
+  },
+  {
+    "case": "altered components/novakernel.lock.json",
+    "expected": "NovaOS input",
+    "invoked_make": false
+  },
+  {
+    "case": "altered components/.novacoreutils.sha256",
+    "expected": "system source inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "missing system receipt",
+    "expected": ".novacoreutils.json",
+    "invoked_make": false
+  },
+  {
+    "case": "extra directory",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "duplicate JSON key",
+    "expected": "duplicate JSON key",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/LICENSE",
+    "expected": "shared MIT notice",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/user/ethernet/tcp_app.rs",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/user/ethernet/adaptateur.rs",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/tests/ethernet_v1/retrait_dma.rs",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/tests/ethernet_v1/vecteurs.bin",
+    "expected": "net input",
+    "invoked_make": false
+  },
+  {
+    "case": "altered novaOS/tests/ethernet_v1/phase2b/acteur.rs",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "altered components/.novacoreutils.json",
+    "expected": "invalid receipt",
+    "invoked_make": false
+  },
+  {
+    "case": "case mismatch",
+    "expected": "mixed inventory",
+    "invoked_make": false
+  },
+  {
+    "case": "ownership novaOS/user/ethernet/config_app.rs",
+    "expected": "overlapping authority",
+    "unit": true
+  },
+  {
+    "case": "ownership NOVAOS/USER/ETHERNET/CONFIG_APP.RS",
+    "expected": "overlapping authority",
+    "unit": true
+  },
+  {
+    "case": "ownership novaOS/user",
+    "expected": "overlapping authority",
+    "unit": true
+  },
+  {
+    "case": "ownership novaOS/user/ethernet/config_app.rs/alias",
+    "expected": "overlapping authority",
+    "unit": true
+  },
+  {
+    "case": "restored gate",
+    "expected": "accept",
+    "invoked_make": true
+  }
+]

@@ -1,0 +1,2260 @@
+{
+  "documents": {
+    "novaOS/docs/architecture-ethernet/README.md": {
+      "NovaOS_blob": "ca7438a5eb7af0bf2af10236239130ccb1e9b86d",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/capacite.md": {
+      "NovaOS_blob": "8eb0f433081558459f33e8f6cd57761525fd2a6e",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/contrat-v1-phase2.md": {
+      "NovaOS_blob": "70cd647d8f0b12cadc6c3966a205d2ff3c15681b",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/contrats-phase3e.md": {
+      "NovaOS_blob": "dc9589b0f8daf5e06c09d36cd00298b25b084646",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/criteres-phase2.md": {
+      "NovaOS_blob": "eea094f8f2009e876876ef28591580a0b7bbc9cf",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/criteres-phase2b.md": {
+      "NovaOS_blob": "d02b7652fc80ec69a3e32e948a0d183d71f4a540",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/criteres-phase3b.md": {
+      "NovaOS_blob": "6fb499bb6309fa22cba8580aba6ebc4d04d15623",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/criteres-phase3d.md": {
+      "NovaOS_blob": "b246dee0bfe4a40ba1a30bc36c5326d07beb17a4",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/dhcp-dns.en.md": {
+      "NovaOS_blob": "d2063520b4e8a07a752d525098ce2f7a141400e3",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "8e2267c2aa2215384d03953c7e833907b201a18b"
+    },
+    "novaOS/docs/architecture-ethernet/dhcp-dns.md": {
+      "NovaOS_blob": "6fcef8224ad88b980c48ca200d3bc4ff06740830",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "17c86cde5d220fa4f635f680da04569e9f8fb1a5"
+    },
+    "novaOS/docs/architecture-ethernet/dma.md": {
+      "NovaOS_blob": "638c8ebb831d32eab2be2b807d19412cbdeeb40b",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/ipv4-icmp.en.md": {
+      "NovaOS_blob": "b690e025ab512fe6a06ea0c291c079f4be4384a0",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/ipv4-icmp.md": {
+      "NovaOS_blob": "5a5cba18a69dfe9c5122fc1f4e37281e3d064de2",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/mesures-phase2.md": {
+      "NovaOS_blob": "17c14c4959679db912837974afef7b522ab525cc",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/mesures-phase2b.md": {
+      "NovaOS_blob": "18d4e5524eb0551e8d3968070acd6833583d620b",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase2.md": {
+      "NovaOS_blob": "dd3cc057b53f06a37448960422735b9e9f7ff248",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase2b.md": {
+      "NovaOS_blob": "01f0718afeb7234eb2a8ff0582397bbe5be0133b",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase3.md": {
+      "NovaOS_blob": "22ac799be2c979d169c2431cf79115636b7e6100",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase3b.md": {
+      "NovaOS_blob": "02a4c3b97393d32a238268558a40b07d8791b728",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase3c.md": {
+      "NovaOS_blob": "f53d8d13610b1227d8c418acdd3ac2bb5324c9ef",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase3d.md": {
+      "NovaOS_blob": "804fb60d31e042588e6469eeb9f1980208b553fc",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/phase3e.md": {
+      "NovaOS_blob": "cba2c87215f7f6810160372155b04674c6fc82be",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/pilotes.md": {
+      "NovaOS_blob": "71a7bc8b5f094a9be3310f5aa3e445f0abb87e7f",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/port-et-ipc.md": {
+      "NovaOS_blob": "d53a05af3aa4d7bf2f7151d2ec71114cee402e3b",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/qualification.md": {
+      "NovaOS_blob": "91c68faf13fa8a41c6467c882c0d1880b5a24083",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/reseau-configurable.en.md": {
+      "NovaOS_blob": "83422cefc24316c73e98746f03a87b7afb87a9ba",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "d3e665de81e3ca73b4583f18f32ebd9384fa2e0a"
+    },
+    "novaOS/docs/architecture-ethernet/reseau-configurable.md": {
+      "NovaOS_blob": "021a86950d7e00b11587feced66321d2e984ba1a",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "379ebb4ff3696efb87cc58fdba1456bebfdb38a9"
+    },
+    "novaOS/docs/architecture-ethernet/socle-reseau.en.md": {
+      "NovaOS_blob": "94ede3078ae3b05a075eb6872c96f41913a41311",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/socle-reseau.md": {
+      "NovaOS_blob": "21dc4d08f0136b0e0edc36602690e38c8ba02595",
+      "assembly_owner": "NovaOS"
+    },
+    "novaOS/docs/architecture-ethernet/tcp-natif.en.md": {
+      "NovaOS_blob": "7531b91abe3ae618376e94cb65c8a1a571b9ab4a",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "3367b1a09d07f6cdcfce97eb5d86914be0555f79"
+    },
+    "novaOS/docs/architecture-ethernet/tcp-natif.md": {
+      "NovaOS_blob": "24f2b231be7816c9f7e1237dec0bff7d5db79c6b",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "6ba139a9bda8a80b5323355d2679ebf373c83e6c"
+    },
+    "novaOS/docs/architecture-ethernet/udp-natif.en.md": {
+      "NovaOS_blob": "a83351d0cd4def6921045e9de36480fe87393349",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "83609acdceb8f309eec99d93d7535c7c0c6c5fa8"
+    },
+    "novaOS/docs/architecture-ethernet/udp-natif.md": {
+      "NovaOS_blob": "21a16aec365b03da2eed0e47cd0ee5fe52542941",
+      "assembly_owner": "NovaSDK",
+      "same_after_masking_markdown_targets": true,
+      "sdk_blob": "41c7d8d77d650f9d9d9678db56888256f460f493"
+    }
+  },
+  "mixed_owners": {
+    "novaOS/tests/ethernet_v1/auto_tests.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/bench.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/bilan.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/bilan_cycle_vie.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/bilan_phase3e.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/bilan_retrait_duo.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/cloture_froide.patch": "NovaOS",
+    "novaOS/tests/ethernet_v1/commandes_config_fr.txt": "NovaOS",
+    "novaOS/tests/ethernet_v1/config_client.c": "NovaSDK",
+    "novaOS/tests/ethernet_v1/config_client.hpp": "NovaSDK",
+    "novaOS/tests/ethernet_v1/config_console.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/config_tests.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/cycle_vie.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/guest.rs": "NovaOS",
+    "novaOS/tests/ethernet_v1/hote.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/hote_retrait.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/invite.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/ipv4.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/ipv4_resident_duo.patch": "NovaOS",
+    "novaOS/tests/ethernet_v1/lib.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/modele_reset_arm.patch": "NovaOS",
+    "novaOS/tests/ethernet_v1/modele_reset_arm.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/pair_auto.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/pair_config.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/pair_ipv4.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/pair_socle.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/pair_tcp.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/pair_udp.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/performance.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/performance_bilan.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/phase2b/acteur.rs": "NovaOS",
+    "novaOS/tests/ethernet_v1/phase2b/bilan.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/phase2b/course.rs": "NovaOS",
+    "novaOS/tests/ethernet_v1/phase2b/invite.rs": "NovaOS",
+    "novaOS/tests/ethernet_v1/port_construire_q35.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/port_preuves.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/port_q35_stockage.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/port_qemu.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/preuves_auto.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/preuves_config.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/preuves_socle.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/preuves_tcp.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/preuves_udp.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/protocol.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/qualifier_auto_hote.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/qualifier_config_hote.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/qualifier_ipv4.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/qualifier_tcp_hote.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/refus_4d.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/rejouer_phase3d.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/rejouer_phase3e.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/relecture_esp.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/relire_auto.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/relire_config.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/relire_ipv4.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/relire_socle.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/relire_tcp.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/relire_udp.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/reproduire_auto.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/reproduire_config.sh": "NovaOS",
+    "novaOS/tests/ethernet_v1/retrait_dma.rs": "NovaOS",
+    "novaOS/tests/ethernet_v1/retrait_duo.patch": "NovaOS",
+    "novaOS/tests/ethernet_v1/retrait_duo.py": "NovaOS",
+    "novaOS/tests/ethernet_v1/sdk_udp.py": "NovaSDK",
+    "novaOS/tests/ethernet_v1/socle.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/sonde_garde_q35.patch": "NovaOS",
+    "novaOS/tests/ethernet_v1/tcp_app_b.cpp": "NovaSDK",
+    "novaOS/tests/ethernet_v1/tcp_client_c.c": "NovaSDK",
+    "novaOS/tests/ethernet_v1/tcp_host.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/tcp_host.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/tcp_interop.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/tcp_slirp.c": "NovaNet",
+    "novaOS/tests/ethernet_v1/tcp_tests.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/tests.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/transport.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/udp_app_b.cpp": "NovaSDK",
+    "novaOS/tests/ethernet_v1/udp_app_c.c": "NovaSDK",
+    "novaOS/tests/ethernet_v1/udp_tests.rs": "NovaNet",
+    "novaOS/tests/ethernet_v1/usage_darwin.c": "NovaNet",
+    "novaOS/tests/ethernet_v1/vecteurs.bin": "NovaNet",
+    "novaOS/tests/ethernet_v1/vecteurs.py": "NovaNet",
+    "novaOS/tests/ethernet_v1/wire.rs": "NovaNet",
+    "novaOS/user/ethernet/adaptateur.rs": "NovaDrivers",
+    "novaOS/user/ethernet/alea_transport.rs": "NovaNet",
+    "novaOS/user/ethernet/application_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/auto_link.rs": "NovaNet",
+    "novaOS/user/ethernet/auto_service.rs": "NovaNet",
+    "novaOS/user/ethernet/backend.rs": "NovaNet",
+    "novaOS/user/ethernet/baux_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/canal.rs": "NovaNet",
+    "novaOS/user/ethernet/client.rs": "NovaNet",
+    "novaOS/user/ethernet/config_app.rs": "NovaNet",
+    "novaOS/user/ethernet/config_filter.rs": "NovaNet",
+    "novaOS/user/ethernet/config_hub.rs": "NovaNet",
+    "novaOS/user/ethernet/config_io.rs": "NovaNet",
+    "novaOS/user/ethernet/config_link.rs": "NovaNet",
+    "novaOS/user/ethernet/config_observer.rs": "NovaSDK",
+    "novaOS/user/ethernet/config_service.rs": "NovaNet",
+    "novaOS/user/ethernet/dhcp.rs": "NovaNet",
+    "novaOS/user/ethernet/dialogue_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/dns.rs": "NovaNet",
+    "novaOS/user/ethernet/echo.rs": "NovaNet",
+    "novaOS/user/ethernet/echo_state.rs": "NovaNet",
+    "novaOS/user/ethernet/ecoute_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/flux_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/incidents.rs": "NovaNet",
+    "novaOS/user/ethernet/ipv4.rs": "NovaNet",
+    "novaOS/user/ethernet/lot.rs": "NovaNet",
+    "novaOS/user/ethernet/net_stack.rs": "NovaNet",
+    "novaOS/user/ethernet/net_wire.rs": "NovaNet",
+    "novaOS/user/ethernet/port_pool.rs": "NovaNet",
+    "novaOS/user/ethernet/routeur_pci.rs": "NovaNet",
+    "novaOS/user/ethernet/routing.rs": "NovaNet",
+    "novaOS/user/ethernet/service.rs": "NovaNet",
+    "novaOS/user/ethernet/servir_backend.rs": "NovaNet",
+    "novaOS/user/ethernet/stack_actor.rs": "NovaNet",
+    "novaOS/user/ethernet/suite_82574.rs": "NovaNet",
+    "novaOS/user/ethernet/tcp_actor.rs": "NovaNet",
+    "novaOS/user/ethernet/tcp_app.rs": "NovaSDK",
+    "novaOS/user/ethernet/tcp_session.rs": "NovaNet",
+    "novaOS/user/ethernet/tcp_stream.rs": "NovaNet",
+    "novaOS/user/ethernet/tcp_wire.rs": "NovaNet",
+    "novaOS/user/ethernet/udp_82574.rs": "NovaNet",
+    "novaOS/user/ethernet/udp_actor.rs": "NovaNet",
+    "novaOS/user/ethernet/udp_app.rs": "NovaSDK",
+    "novaOS/user/ethernet/udp_app_b.rs": "NovaSDK",
+    "novaOS/user/ethernet/udp_session.rs": "NovaNet",
+    "novaOS/user/ethernet/udp_wire.rs": "NovaNet"
+  },
+  "static_candidates_only": [
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 17,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 22,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 27,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 30,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 33,
+      "reader": "novaOS/kernel/src/hardware/block/net_trames/v1.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/config_filter.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/kernel/src/hardware/physical_dma/port_82574.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 16,
+      "reader": "novaOS/kernel/src/hardware/physical_dma/port_82574.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 20,
+      "reader": "novaOS/kernel/src/hardware/physical_dma/port_82574.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 24,
+      "reader": "novaOS/kernel/src/hardware/physical_dma/port_82574.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/suite_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 27,
+      "reader": "novaOS/kernel/src/hardware/physical_dma/port_82574.rs",
+      "reader_owner": "NovaKernel",
+      "target": "novaOS/user/ethernet/udp_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_pci/courtier_invite.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_pci/courtier_invite.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_pci/relais_invite.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_auto.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_config.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/native.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/udp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 14,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_service.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 16,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_filter.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 18,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_hub.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 20,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 22,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_service.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 24,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dhcp.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 26,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dns.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 28,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 30,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 32,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/port_pool.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 34,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/routing.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 36,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 38,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 40,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 42,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 44,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 46,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 495,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/baux_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 538,
+      "reader": "novaOS/tests/ethernet_v1/auto_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/suite_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 4,
+      "reader": "novaOS/tests/ethernet_v1/config_console.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/config_console.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_config.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 6,
+      "reader": "novaOS/tests/ethernet_v1/config_console.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 50,
+      "reader": "novaOS/tests/ethernet_v1/config_console.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 51,
+      "reader": "novaOS/tests/ethernet_v1/config_console.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_filter.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_config.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_service.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 13,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 15,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/port_pool.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 17,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/routing.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 19,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/native.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 21,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 23,
+      "reader": "novaOS/tests/ethernet_v1/config_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 2,
+      "reader": "novaOS/tests/ethernet_v1/ipv4.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 4,
+      "reader": "novaOS/tests/ethernet_v1/ipv4.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/echo_state.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/lib.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/retrait_dma.rs",
+      "target_owner": "NovaOS"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 4,
+      "reader": "novaOS/tests/ethernet_v1/lib.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/protocol.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/lib.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/transport.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 6,
+      "reader": "novaOS/tests/ethernet_v1/lib.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 685,
+      "reader": "novaOS/tests/ethernet_v1/lib.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/tests.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 6,
+      "reader": "novaOS/tests/ethernet_v1/pair_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_config.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/pair_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/pair_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/pair_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 13,
+      "reader": "novaOS/tests/ethernet_v1/pair_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 14,
+      "reader": "novaOS/tests/ethernet_v1/pair_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 15,
+      "reader": "novaOS/tests/ethernet_v1/pair_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 10,
+      "reader": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 201,
+      "reader": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/cycle_vie.py",
+      "target_owner": "NovaOS"
+    },
+    {
+      "kind": "python sibling",
+      "line": 10,
+      "reader": "novaOS/tests/ethernet_v1/pair_udp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/pair_udp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/phase2b/acteur.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 65,
+      "reader": "novaOS/tests/ethernet_v1/port_q35_stockage.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 164,
+      "reader": "novaOS/tests/ethernet_v1/port_q35_stockage.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 166,
+      "reader": "novaOS/tests/ethernet_v1/port_q35_stockage.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 172,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 175,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 469,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 478,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 486,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_config.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 491,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 494,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 502,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 592,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 621,
+      "reader": "novaOS/tests/ethernet_v1/port_qemu.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_auto.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/preuves_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 17,
+      "reader": "novaOS/tests/ethernet_v1/preuves_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_auto.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 18,
+      "reader": "novaOS/tests/ethernet_v1/preuves_auto.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 14,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 18,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_config.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 19,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 20,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 21,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 22,
+      "reader": "novaOS/tests/ethernet_v1/preuves_config.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/preuves_socle.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 13,
+      "reader": "novaOS/tests/ethernet_v1/preuves_socle.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 15,
+      "reader": "novaOS/tests/ethernet_v1/preuves_tcp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 18,
+      "reader": "novaOS/tests/ethernet_v1/preuves_tcp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 19,
+      "reader": "novaOS/tests/ethernet_v1/preuves_tcp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 20,
+      "reader": "novaOS/tests/ethernet_v1/preuves_tcp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 21,
+      "reader": "novaOS/tests/ethernet_v1/preuves_tcp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/preuves_udp.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 112,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_config.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 116,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 118,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 120,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 122,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 126,
+      "reader": "novaOS/tests/ethernet_v1/qualifier_ipv4.py",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/relire_auto.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/relire_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/relire_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/relire_config.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_ipv4.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/relire_udp.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_socle.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/socle.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/socle.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_stack.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/socle.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 8,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/pair_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "python sibling",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.py",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/relire_tcp.py",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 10,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/native.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/udp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 17,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 19,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_stack.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 21,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 23,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/libs/nova-system/src/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 25,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 27,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 29,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 31,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 33,
+      "reader": "novaOS/tests/ethernet_v1/tcp_host.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/tcp_interop.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/tcp_interop.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/tcp_interop.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/tcp_interop.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/tcp_interop.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/native.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/udp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 13,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 15,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 17,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 19,
+      "reader": "novaOS/tests/ethernet_v1/tcp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 451,
+      "reader": "novaOS/tests/ethernet_v1/tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/vecteurs.bin",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/native.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/udp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 11,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 13,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 314,
+      "reader": "novaOS/tests/ethernet_v1/udp_tests.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 13,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/suite_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 17,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 19,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 21,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 30,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/baux_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 32,
+      "reader": "novaOS/tests/vtd_natif/modele_flux.rs",
+      "reader_owner": "NovaOS",
+      "target": "novaOS/user/ethernet/dhcp.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/user/ethernet-pci/acteur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 69,
+      "reader": "novaOS/user/ethernet-pci/acteur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/backend.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 71,
+      "reader": "novaOS/user/ethernet-pci/acteur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/servir_backend.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/backend.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 44,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 47,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 50,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 252,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 255,
+      "reader": "novaOS/user/ethernet/adaptateur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 6,
+      "reader": "novaOS/user/ethernet/application_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/storage/runtime.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 6,
+      "reader": "novaOS/user/ethernet/canal.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/lot.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 4,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 6,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 8,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/echo.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 10,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "components/shell/netctl_command.rs",
+      "target_owner": "NovaShell"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 14,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 17,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 20,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 23,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/suite_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 25,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dialogue_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 27,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/udp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 30,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 32,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_actor.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 36,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 39,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 41,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 43,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 45,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_actor.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 47,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_config.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 50,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/routing.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 52,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_service.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 54,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/port_pool.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 56,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_hub.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 58,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_io.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 60,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 62,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_stack.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 64,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/stack_actor.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 66,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/incidents.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 68,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/storage/runtime.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 71,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 565,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 568,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dns.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 570,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dhcp.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 572,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_service.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 574,
+      "reader": "novaOS/user/ethernet/client.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_auto.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 8,
+      "reader": "novaOS/user/ethernet/config_app.rs",
+      "reader_owner": "NovaNet",
+      "target": "components/shell/netctl_command.rs",
+      "target_owner": "NovaShell"
+    },
+    {
+      "kind": "literal",
+      "line": 8,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/alea_transport.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 10,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dhcp.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/dns.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 14,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_stream.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 16,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_stack.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 19,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/baux_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 22,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/flux_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 24,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/tcp.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "literal",
+      "line": 26,
+      "reader": "novaOS/user/ethernet/dialogue_pci.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_session.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 3,
+      "reader": "novaOS/user/ethernet/echo.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/echo_state.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 6,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/tests/ethernet_v1/lib.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/storage/runtime.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 14,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ipv4.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 17,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/net_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 20,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 23,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/udp_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 26,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/suite_82574.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 28,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 30,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 32,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_filter.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 33,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/backend.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 35,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/abi/net_config.rs",
+      "target_owner": "NovaSDK"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 37,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 661,
+      "reader": "novaOS/user/ethernet/service.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 5,
+      "reader": "novaOS/user/ethernet/suite_82574.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/auto_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/user/ethernet/suite_82574.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/config_link.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 9,
+      "reader": "novaOS/user/ethernet/suite_82574.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/tcp_wire.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 12,
+      "reader": "novaOS/user/ethernet/suite_82574.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/routeur_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 8,
+      "reader": "novaOS/user/ethernet/tcp_actor.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/alea_transport.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "sibling candidate",
+      "line": 9,
+      "reader": "novaOS/user/ethernet/tcp_app.rs",
+      "reader_owner": "NovaSDK",
+      "target": "novaOS/user/ethernet/config_app.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 463,
+      "reader": "novaOS/user/ethernet/tcp_session.rs",
+      "reader_owner": "NovaNet",
+      "target": "novaOS/user/ethernet/ecoute_pci.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 7,
+      "reader": "novaOS/user/killer-e2400/acteur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/backend.rs",
+      "target_owner": "NovaNet"
+    },
+    {
+      "kind": "literal",
+      "line": 11,
+      "reader": "novaOS/user/killer-e2400/acteur.rs",
+      "reader_owner": "NovaDrivers",
+      "target": "novaOS/user/ethernet/canal.rs",
+      "target_owner": "NovaNet"
+    }
+  ]
+}

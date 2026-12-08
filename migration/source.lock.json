@@ -1,0 +1,115 @@
+{
+  "approved_sha256": "5f4b4f2f476a404d0d06a88caa0a9b559252af694e750a0914c18e622c0e5b37",
+  "assembled_inputs": {
+    "files": 8180,
+    "sha256": "72d6071a0a9509c667ec19088249348a2a5bd79940f1bfe58d3d961e56f9546e"
+  },
+  "assembly": {
+    "coreutils": {
+      "commit": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+      "sha256": "391876215aec010cf20f9860c28b77078b188df5b5f21fc2d2a238d8f815fda9",
+      "tree": "5427ca116f245d4c471066a6dd0d82f3d82942f8"
+    },
+    "novaDrivers": {
+      "commit": "e362d17a641f6885f64853c5bf73e39f9bcebe25",
+      "files": 165,
+      "inventory_sha256": "8515cb3e272416df3d76c890fb7b8667e1365b071f05153f862069076c9e2372",
+      "lock_sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730",
+      "manifest_sha256": "0562f52390bd6e8a7fecd6cef4f6d752b68c479ba9e493938ee769370cf5f7ce",
+      "neighbours_sha256": "cd0495a408c52d87dba20fea81b61a3f270142d0f327d0a5058bcd4dc8772fc9",
+      "notices_checked": 1,
+      "projection": "bc05043d405fddbaa903f1c9953d6d6a72fa7082",
+      "projection_tree": "bb50ec15ba53067a05f7385baff3d85a7a775966",
+      "repository": "https://github.com/NovaOS-Foundation/NovaDrivers.git",
+      "tree": "ebb480e87735611de257ebf0da54a7d14d546c84"
+    },
+    "novaFS": {
+      "commit": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+      "files": 544,
+      "repository": "https://github.com/NovaOS-Foundation/NovaFS.git",
+      "sha256": "4c2b739734ec058664cd14332a1a9a3440c00cca6f35c0cf8ca0f4d4b4d65aae",
+      "tree": "0abbc21df1c355a1b0fc1c17198bd59eab0a7587"
+    },
+    "novaKernel": {
+      "commit": "f3efc891e01352b49225941d15b74cb28be73910",
+      "files": 252,
+      "inventory_sha256": "b6a1e166efc352114bd52e2f33c4ad7f7591d68ee3e6c109dc4aa8a1288b2c5c",
+      "lock_sha256": "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607",
+      "manifest_sha256": "3af9a5f4290dc4bb23e4045171cf3aee0bbf068e81029d5df3979ca26a3ddc97",
+      "notices_checked": 9,
+      "projection": "67872ae0c6697a20c015f500b5dd838fb9d63550",
+      "projection_tree": "ecf99cd50335dad6584640056541587f05f895fa",
+      "repository": "https://github.com/NovaOS-Foundation/NovaKernel.git",
+      "tree": "db26e1aa7e8ecabe41cf119a62c73ea2fc7b73da"
+    },
+    "novaOS": "18148241348f8cff5bb464efe467b39a5eb64349",
+    "novaSDK": {
+      "commit": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+      "dependencies": {
+        "novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
+        "novafs.lock.json": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002"
+      },
+      "files": 123,
+      "inventory_sha256": "96592451e80c5bbfd04e15d4f664da28ab18504725e0856668a862224306887f",
+      "lock_sha256": "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339",
+      "projection": "dc2ca03b52bbeecee491ffa21120b813ab8876e9",
+      "projection_tree": "2fd2b34ae206abd3e5579468eb5fdb3a92deccc1",
+      "repository": "https://github.com/NovaOS-Foundation/NovaSDK.git",
+      "source": "ba398f73d57c37738fabfc0e0f1fae6bbee55532",
+      "tree": "4c387c5f54ef47f8c1abaf9bffacda7998599914"
+    },
+    "novaShell": {
+      "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+      "files": 40,
+      "integrator_inputs": {
+        "components/Cargo.lock": "861343899cd42935884a24b47edbe592e7ae0d930ccc601c3e9ce7e82d2298cf",
+        "components/Cargo.toml": "c875a13b1e28df30515d721d1d6a721e38a425fa69afe0e25d52887c87ddf136",
+        "components/libraries/command.rs": "258df913bdac8a50baf7b14513fe720cd17fe6f7b0fbc2f238faaa1e9a983ce0",
+        "components/libraries/console.rs": "ec627d40cc5117046a7023cb85c0121cb33dd64d1856fade2ec2679479ca8078",
+        "components/libraries/directory.rs": "222bea8dc937db8aaebc14ed977c11a42ede5b768a8c04ea511aa782a0c11f08",
+        "components/libraries/documentation.rs": "347bfbdacb105bf4dbb1126f64043f7a1915adb5b073501ddc9971a499d04854",
+        "components/libraries/documentation_iana.rs": "c35f68e04eaf7298d8a205d2c680f7e9208c486c248ab10c7039c49dc1cccf80",
+        "components/libraries/documentation_locale.rs": "571d84ebce9734ed8cd46b8dc04d9ecca4045a22207fcab150ab50e95426083c",
+        "components/libraries/focused_input.rs": "0088813f557a58d068f20ea1e07e0125c6a1e9e05781f326c9771bf2f8feda96",
+        "components/libraries/lib.rs": "0cc09db0e30fa7c199a8b0d9cf0b3a98ebf2d899deef1b6261739aa8398ce13f",
+        "components/libraries/options.rs": "a05a239dc072ff1de67e0bef36398bb16412417a4ce1b8b5480f47c409e180d1",
+        "components/libraries/process.rs": "003feb42a11a33ef0a71260e4501fcffd4e96fc11023f41ccc484ea2596af346",
+        "components/libraries/terminal_decode.rs": "c77558b8c71544fa6d38fc5959e1194666d2b1f7c2fae12643c06b733055b2ae",
+        "components/libraries/terminal_key.rs": "1990888129b9e7914f82afc2e189eb3d3016ebfced668b0b8b447cadd6aef3fa",
+        "novaOS/tests/documentation_catalogue.rs": "0162e8d5835698773339fa4d8d022f29e2d51d84b0b36940f8dc91f8ff8979e2",
+        "novaOS/user/ethernet/client.rs": "a6e46168f606b540b59b72f40a30219b0f8db6e83b64efc3d0dec35c0c8fdd40",
+        "novaOS/user/ethernet/config_app.rs": "7417e6c52263c38d8a69648a5b572aedc495d90e8945089ac3c8e312875f1a4c",
+        "novaOS/user/heap.rs": "dd44c5d0c16dcdc65f6b8ff5ca9d36408e7d1fbff22e67b6c5503e09a3c59524",
+        "novaOS/user/input/layout.rs": "e95e269d76304db0579764e46df75d1f07e4fce6e5a155a2f9fefd7a3f93c935",
+        "novaOS/user/services/journal_wire.rs": "74934fbc75dde9dcc08ce43ce72281fb11a86003eb0f649bfa6800120126bc5b",
+        "novaOS/user/services/protocol.rs": "352566d9b732ef76aab8939cf9dc93a1ec48e971ef89e6f628c97c55ded5e454"
+      },
+      "inventory_sha256": "51f38adb47fd52299da5ab44600e54e09ff50d9505e2589d41938622d3ab8547",
+      "lock_sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6",
+      "manifest_sha256": "4e7502ef1a26f7ee1485b0e66860c3952864b490eaf821d8322e42b70dc9e21b",
+      "notices_checked": 1,
+      "projection": "de3276825dab515996b5da8b08866e06de646c7a",
+      "projection_tree": "f268d72b64eff4ed613eea4f07f7b0c1d12c8e76",
+      "repository": "https://github.com/NovaOS-Foundation/NovaShell.git",
+      "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397"
+    }
+  },
+  "inventory_sha256": "0046f6e4f480a5f3197a145348b44763756db05e1fc37f44b8e9fa3d4094ecd7",
+  "locks": {
+    "components/novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
+    "components/novadrivers.lock.json": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730",
+    "components/novafs.lock.json": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002",
+    "components/novakernel.lock.json": "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607",
+    "components/novasdk.lock.json": "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339",
+    "components/novashell.lock.json": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
+  },
+  "mapping_sha256": "eda454ec5571033ba74d94da8fbcf55bf86ec3248837e173c34c243cd6a09f14",
+  "mixed_sha256": "d08722feae2e767ddcfef53523cb81402202f30bd78bd8ce8fab6d9b1735a5c9",
+  "projection": "ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+  "receipt_sha256": "c302a95c1ca8f6b1d124aa1d45edf2212bd087eeacbf896b101786253aa50588",
+  "repository": "https://github.com/NaviStorm/NovaOS.git",
+  "revision": "18148241348f8cff5bb464efe467b39a5eb64349",
+  "scope_sha256": "0e1521a6b8654487dea7b8dc600e294e5ed719954a225efb1825d5ded63dd01d",
+  "source_tree": "7c72a0944730d5439e28d39ea763243e3f61475c",
+  "tree": "66937db89e8987caac97486e5c9c59c7c471bd73"
+}

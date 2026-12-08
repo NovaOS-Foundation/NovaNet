@@ -1,0 +1,36 @@
+{
+  "base": "18148241348f8cff5bb464efe467b39a5eb64349",
+  "encrypted_increment_sha256": "7521204d470a3c5d563b1bcac7d46f5d585f7cdbc3d1818046f953f34b2bd3cd",
+  "previous_final_check": {
+    "assembly": {
+      "files": 8180,
+      "sha256": "72d6071a0a9509c667ec19088249348a2a5bd79940f1bfe58d3d961e56f9546e"
+    },
+    "manifest": "ea687a37ee9af5aa880f24707b044b2b2e5d682a8ca20f1a8aa3e4b4548598fe",
+    "receipt": "c302a95c1ca8f6b1d124aa1d45edf2212bd087eeacbf896b101786253aa50588",
+    "reused": 116,
+    "revision": "18148241348f8cff5bb464efe467b39a5eb64349",
+    "tree": "7c72a0944730d5439e28d39ea763243e3f61475c",
+    "verified": 18
+  },
+  "previous_private_log_sha256": "80fc515a49d47d1315808e71179ce59ee0d4dcc078a484e9e635c799732e911d",
+  "projection": "ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+  "public_history_checked": "653 24 ca9b8dbff198fa36f43909d765cb23721d60a3f6",
+  "restore": {
+    "commits": 1141,
+    "fsck": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "increment": 109,
+    "independent": true,
+    "objects": 27892,
+    "private": 86,
+    "refs": 126,
+    "restored_paths": 72,
+    "trees": 10
+  },
+  "source_delta_commits": 10,
+  "tree": "66937db89e8987caac97486e5c9c59c7c471bd73"
+}
