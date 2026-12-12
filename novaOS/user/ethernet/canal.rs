@@ -64,11 +64,18 @@ impl Canal {
         let msg = self.recevoir(BYTES)?;
         require(msg.len == 8 && msg.payload[..8] == key.to_le_bytes())
     }
-    fn fragment(key: u64, i: usize, length: usize) -> [u8; 128] {
+    fn fragment<const SUIVI: bool>(key: u64, i: usize, length: usize) -> [u8; 128] {
         let mut packet = [0; 128];
         packet[..8].copy_from_slice(&key.to_le_bytes());
         packet[8..10].copy_from_slice(&((i * 96) as u16).to_le_bytes());
         packet[10..12].copy_from_slice(&(length as u16).to_le_bytes());
+        // OEMSVC02 vérifie aussi la cohérence des fragments après reprise
+        // au rang 1. Les titres de canal restent contrôlés par le noyau.
+        #[cfg(oem_autonome_ram)]
+        if SUIVI {
+            packet[12..20].copy_from_slice(&config(3).to_le_bytes());
+            packet[20..28].copy_from_slice(&config(4).to_le_bytes());
+        }
         packet
     }
     pub fn copier_page(&self, op: u64, tag: u64, address: u64, length: usize) -> Result<()> {
@@ -89,12 +96,30 @@ impl Canal {
             self.envoyer(BYTES, &key.to_le_bytes())?;
             return self.mot(key);
         }
+        self.emettre_fragments::<false>(key, buf, false).map(|_| ())
+    }
+    // Retourne le nombre de fragments de données transportés et leur état.
+    // Le mot de coupure du banc n'est jamais compté comme fragment de données.
+    fn emettre_fragments<const SUIVI: bool>(
+        &self,
+        key: u64,
+        buf: &[u8],
+        _couper: bool,
+    ) -> Result<(u64, bool)> {
+        let mut n = 0;
         for (i, area) in buf.chunks(96).enumerate() {
-            let mut packet = Self::fragment(key, i, buf.len());
+            let mut packet = Self::fragment::<SUIVI>(key, i, buf.len());
+            #[cfg(oem_autonome_ram)]
+            if SUIVI && _couper && i == 1 {
+                packet[28..32].copy_from_slice(b"CUT1");
+                self.envoyer(BYTES, &packet[..32])?;
+                return Ok((n, true));
+            }
             packet[32..32 + area.len()].copy_from_slice(area);
             self.envoyer(BYTES, &packet[..32 + area.len()])?;
+            n += 1;
         }
-        Ok(())
+        Ok((n, false))
     }
     pub fn prendre(&self, key: u64, buf: &mut [u8]) -> Result<()> {
         let length = buf.len();
@@ -104,13 +129,56 @@ impl Canal {
             self.copier_page(IPC_TAKE, key, buf.as_mut_ptr() as u64, length)?;
             return self.envoyer(BYTES, &key.to_le_bytes());
         }
+        self.recevoir_fragments::<false>(key, buf).map(|_| ())
+    }
+    fn recevoir_fragments<const SUIVI: bool>(
+        &self,
+        key: u64,
+        buf: &mut [u8],
+    ) -> Result<(u64, bool)> {
+        let length = buf.len();
+        let mut n = 0;
         for (i, area) in buf.chunks_mut(96).enumerate() {
-            let packet = Self::fragment(key, i, length);
+            let packet = Self::fragment::<SUIVI>(key, i, length);
             let msg = self.recevoir(BYTES)?;
+            #[cfg(oem_autonome_ram)]
+            if SUIVI {
+                require(msg.handle == 0)?;
+            }
+            #[cfg(oem_autonome_ram)]
+            if SUIVI && i == 1 && msg.len == 32 {
+                let mut attendu = packet;
+                attendu[28..32].copy_from_slice(b"CUT1");
+                require(msg.payload[..32] == attendu[..32])?;
+                return Ok((n, true));
+            }
             require(msg.len as usize == 32 + area.len() && msg.payload[..32] == packet[..32])?;
             area.copy_from_slice(&msg.payload[32..32 + area.len()]);
+            n += 1;
         }
-        Ok(())
+        Ok((n, false))
+    }
+    #[cfg(oem_autonome_ram)]
+    pub(crate) fn offrir_suivi(&self, key: u64, buf: &[u8], couper: bool) -> Result<(u64, bool)> {
+        require(
+            !self.boite
+                && key != 0
+                && (60..=FRAME).contains(&buf.len())
+                && (!couper || buf.len() > 96),
+        )?;
+        self.emettre_fragments::<true>(key, buf, couper)
+    }
+    // La copie de préparation reste privée jusqu'au dernier fragment validé.
+    #[cfg(oem_autonome_ram)]
+    pub(crate) fn prendre_suivi(&self, key: u64, dst: &mut [u8]) -> Result<(u64, bool)> {
+        require(!self.boite && key != 0 && (60..=FRAME).contains(&dst.len()))?;
+        let mut copie = [0u8; FRAME];
+        let f = &mut copie[..dst.len()];
+        let progression = self.recevoir_fragments::<true>(key, f)?;
+        if !progression.1 {
+            dst.copy_from_slice(f);
+        }
+        Ok(progression)
     }
 }
 pub fn pair(op: u64, arg: u64) -> [u8; 16] {
