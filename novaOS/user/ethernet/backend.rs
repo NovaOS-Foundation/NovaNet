@@ -1314,6 +1314,19 @@ pub(crate) mod oem {
         let mut hors_profil = [0; wire::FRAME + 1];
         hors_profil[6..12].copy_from_slice(&A);
         require(client.transferer(&hors_profil, &mut temoin) == Err(rt::BAD_ARGUMENT))?;
+        #[cfg(oem_mixte_ram)]
+        if config(19) != 0 {
+            // Le client attend un refus explicite du service. Le tampon
+            // ne doit contenir aucun octet de la réponse interrompue.
+            let n = client.reception_seule(&mut temoin)?;
+            require(crate::station_oem::verifier_autonome(1, &temoin[..n]))?;
+            temoin.fill(0x5a);
+            let mut demande = [0; wire::FRAME];
+            let n = crate::station_oem::decouverte(&mut demande);
+            require(client.transferer(&demande[..n], &mut temoin) == Err(rt::CANCELLED)
+                    && temoin == [0x5a; wire::FRAME])?;
+            return Err(rt::CANCELLED);
+        }
         #[cfg(oem_observe_ram)]
         if cas != 4 {
             // Le volume est une consigne du seul générateur client. Ni le
@@ -1470,6 +1483,36 @@ pub(crate) mod oem {
                 emetteur.join().unwrap();
                 destinataire.join().unwrap();
             }
+        }
+
+        #[cfg(oem_mixte_ram)]
+        #[test]
+        fn capture_interrompue_sans_livraison_du_second_paquet() {
+            let (tx, rx) = sync_channel(0);
+            let (retour, reponses) = sync_channel(0);
+            let service = thread::spawn(move || {
+                rt::installer(91, retour, rx);
+                rt::scenario(1);
+                let r = servir_autonome(bail(), 1000, true, |rang, trame, sortie| {
+                    assert_eq!(rang, 1);
+                    match trame {
+                        None => Ok(crate::station_oem::datagramme_autonome(1, sortie).unwrap()),
+                        Some(_) => Err(rt::CANCELLED),
+                    }
+                });
+                (r, rt::bilan())
+            });
+            let client = thread::spawn(move || {
+                rt::installer(92, tx, reponses);
+                rt::scenario(1);
+                rt::interrompre();
+                (client_autonome(), rt::bilan())
+            });
+            let observe = service.join().unwrap();
+            assert_eq!(observe, client.join().unwrap());
+            assert_eq!(observe.0, Err(rt::CANCELLED));
+            assert_eq!(observe.1[1..5], [0, 1, 0, 1514]);
+            assert_eq!(observe.1[7], 3);
         }
 
         #[cfg(oem_observe_ram)]
@@ -1797,6 +1840,8 @@ mod runtime {
         static FIL:OnceCell<Liaison> = const { OnceCell::new() };
         static ETAT:Cell<[u64;20]> = const { Cell::new([0;20]) };
         static SCENARIO:Cell<u64> = const { Cell::new(0) };
+        #[cfg(oem_mixte_ram)]
+        static INTERRUPTION:Cell<u64> = const { Cell::new(0) };
         #[cfg(oem_observe_ram)]
         static CHARGE:OnceCell<[u64;2]> = const { OnceCell::new() };
     }
@@ -1833,6 +1878,8 @@ mod runtime {
                 16 => 16,
                 17 => 17,
                 18 => SCENARIO.get(),
+                #[cfg(oem_mixte_ram)]
+                19 => INTERRUPTION.get(),
                 _ => panic!(),
             }
         })
@@ -1849,6 +1896,8 @@ mod runtime {
     pub fn scenario(cas: u64) {
         SCENARIO.set(cas);
     }
+    #[cfg(oem_mixte_ram)]
+    pub fn interrompre() { INTERRUPTION.set(1); }
     #[cfg(oem_autonome_ram)]
     pub fn transferts() -> [u64; 10] {
         ETAT.get()[10..].try_into().unwrap()
