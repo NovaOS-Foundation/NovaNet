@@ -625,7 +625,10 @@ pub(crate) mod oem {
     };
 
     const CLIENT: u8 = TX_RIGHT | RX_RIGHT | OBSERVE;
+    #[cfg(not(oem_autonome_ram))]
     const SESSION: u64 = u64::from_le_bytes(*b"OEMSVC01");
+    #[cfg(oem_autonome_ram)]
+    const SESSION: u64 = u64::from_le_bytes(*b"OEMSVC02");
     type Trame = [u8; wire::FRAME];
 
     fn voie(role: u64) -> Result<Canal> {
@@ -639,15 +642,19 @@ pub(crate) mod oem {
         })
     }
 
-    fn session() -> [u8; 64] {
+    fn session() -> Result<[u8; 64]> {
         let mut s = [0; 64];
-        s[..8].copy_from_slice(b"OEMSVC01");
+        s[..8].copy_from_slice(&SESSION.to_le_bytes());
+        #[cfg(oem_autonome_ram)]
+        {
+            s[10] = u8::try_from(config(18)).map_err(|_| rt::REFUSED)?;
+        }
         s[8] = CLIENT;
         s[9] = 71;
         for (i, index) in (2..=7).enumerate() {
             s[16 + i * 8..24 + i * 8].copy_from_slice(&config(index).to_le_bytes());
         }
-        s
+        Ok(s)
     }
 
     fn lien(mbits: u64, duplex: bool) -> Result<[u8; 16]> {
@@ -700,6 +707,8 @@ pub(crate) mod oem {
         bps: u64,
         compte: [u64; 4],
         empreintes: [u64; 2],
+        #[cfg(oem_autonome_ram)]
+        flux: Flux,
     }
 
     impl Bilan {
@@ -710,12 +719,18 @@ pub(crate) mod oem {
                 bps,
                 compte: [0; 4],
                 empreintes: [0xcbf29ce484222325; 2],
+                #[cfg(oem_autonome_ram)]
+                flux: Flux::default(),
             };
             b.tracer(1);
             Ok(b)
         }
 
         fn compter(&mut self, tx: &[u8], rx: &[u8]) {
+            #[cfg(oem_autonome_ram)]
+            {
+                self.flux.operations += 1;
+            }
             for (i, f) in [tx, rx].into_iter().enumerate() {
                 if f.is_empty() {
                     continue;
@@ -791,6 +806,44 @@ pub(crate) mod oem {
                 .map_err(|_| rt::REFUSED)
         }
 
+        fn livrer(
+            &mut self,
+            s: u64,
+            demande: Option<ReceiveV1>,
+            slot: Option<ethernet_v1::Slot>,
+            rx: &[u8],
+            _bilan: &mut Bilan,
+        ) -> Result<()> {
+            let k = rx.len();
+            let reponse = match demande {
+                Some(m) => self.commande(m, s, wire::RX, &[])?,
+                None => self.traiter(s, wire::RX, &[])?,
+            };
+            require(wire::word(&reponse, 10) == u16::from(slot.is_some()))?;
+            if let Some(slot) = slot {
+                require(
+                    reponse[32..44] == wire::descriptor(slot.index, k as u16, slot.generation),
+                )?;
+                let relu = self
+                    .api
+                    .port()
+                    .map_err(|_| rt::REFUSED)?
+                    .read_rx(self.bail, slot)
+                    .map_err(|_| rt::REFUSED)?;
+                require(relu == rx)?;
+                #[cfg(not(oem_autonome_ram))]
+                self.canal.offrir(s, relu)?;
+                #[cfg(oem_autonome_ram)]
+                _bilan.flux.offrir(self.canal, 1, relu)?;
+                self.traiter(
+                    s,
+                    wire::RELEASE,
+                    &wire::descriptor(slot.index, 0, slot.generation),
+                )?;
+            }
+            Ok(())
+        }
+
         fn transferer(
             &mut self,
             bilan: &mut Bilan,
@@ -804,7 +857,10 @@ pub(crate) mod oem {
             require(n >= 60 && corps == wire::descriptor(0, n, generation))?;
             let mut emission = [0; wire::FRAME];
             let tx = &mut emission[..usize::from(n)];
+            #[cfg(not(oem_autonome_ram))]
             self.canal.prendre(s, tx)?;
+            #[cfg(oem_autonome_ram)]
+            bilan.flux.prendre(self.canal, 0, tx)?;
             let mut recu = [0; 128];
             let len = self
                 .api
@@ -865,26 +921,7 @@ pub(crate) mod oem {
             self.canal.envoyer(CONTROL, &recu[..len])?;
             self.traiter(s, wire::QUERY, &s.to_le_bytes())?;
             self.traiter(s, wire::ACK, &s.to_le_bytes())?;
-            let reponse = self.traiter(s, wire::RX, &[])?;
-            require(wire::word(&reponse, 10) == u16::from(slot.is_some()))?;
-            if let Some(slot) = slot {
-                require(
-                    reponse[32..44] == wire::descriptor(slot.index, k as u16, slot.generation),
-                )?;
-                let relu = self
-                    .api
-                    .port()
-                    .map_err(|_| rt::REFUSED)?
-                    .read_rx(self.bail, slot)
-                    .map_err(|_| rt::REFUSED)?;
-                require(relu == rx)?;
-                self.canal.offrir(s, relu)?;
-                self.traiter(
-                    s,
-                    wire::RELEASE,
-                    &wire::descriptor(slot.index, 0, slot.generation),
-                )?;
-            }
+            self.livrer(s, None, slot, rx, bilan)?;
             let p = self.api.port().map_err(|_| rt::REFUSED)?;
             require(p.credits(self.bail) == Ok(wire::LIMIT) && p.rx_occupes(self.bail) == Ok(0))?;
             bilan.compter(tx, rx);
@@ -892,11 +929,11 @@ pub(crate) mod oem {
         }
     }
 
-    pub(crate) fn servir(
+    fn demarrer(
         bail: Binding,
         mbits: u64,
         duplex: bool,
-        mut echange: impl FnMut(u64, &[u8], &mut Trame) -> Result<usize>,
+        action: impl FnOnce(&mut Service, Bilan, [u8; 16]) -> Result<[u64; 4]>,
     ) -> Result<[u64; 4]> {
         let c = voie(91)?;
         require(
@@ -909,7 +946,7 @@ pub(crate) mod oem {
                 && mot(&bail.boot, 8) == config(6),
         )?;
         let etat = lien(mbits, duplex)?;
-        let annonce = session();
+        let annonce = session()?;
         require(contenu(&c.recevoir(SESSION)?)? == annonce)?;
         let mut service = Service {
             api: Endpoint::new(bail, CLIENT | ADMIN, 0, A),
@@ -923,19 +960,30 @@ pub(crate) mod oem {
         require(service.interne(wire::LINK, &[])?[32..48] == etat)?;
         c.envoyer(SESSION, &annonce)?;
         require(service.traiter(1, wire::LINK, &[])?[32..48] == etat)?;
-        let mut bilan = Bilan::ouvrir(&etat)?;
-        loop {
-            let m = c.recevoir(CONTROL)?;
-            let (h, _) = Header::decode(contenu(&m)?).map_err(|_| rt::REFUSED)?;
-            if h.op == wire::LINK {
-                let s = bilan.compte[0];
-                require(s != 0 && service.commande(m, s, wire::LINK, &[])?[32..48] == etat)?;
-                service.traiter(s, wire::CLOSE, &[])?;
-                bilan.tracer(2);
-                return Ok(bilan.compte);
+        action(&mut service, Bilan::ouvrir(&etat)?, etat)
+    }
+
+    pub(crate) fn servir(
+        bail: Binding,
+        mbits: u64,
+        duplex: bool,
+        mut echange: impl FnMut(u64, &[u8], &mut Trame) -> Result<usize>,
+    ) -> Result<[u64; 4]> {
+        demarrer(bail, mbits, duplex, |service, mut bilan, etat| {
+            let c = service.canal;
+            loop {
+                let m = c.recevoir(CONTROL)?;
+                let (h, _) = Header::decode(contenu(&m)?).map_err(|_| rt::REFUSED)?;
+                if h.op == wire::LINK {
+                    let s = bilan.compte[0];
+                    require(s != 0 && service.commande(m, s, wire::LINK, &[])?[32..48] == etat)?;
+                    service.traiter(s, wire::CLOSE, &[])?;
+                    bilan.tracer(2);
+                    return Ok(bilan.compte);
+                }
+                service.transferer(&mut bilan, m, &mut echange)?;
             }
-            service.transferer(&mut bilan, m, &mut echange)?;
-        }
+        })
     }
 
     fn envoyer(c: Canal, s: u64, op: u16, corps: &[u8]) -> Result<()> {
@@ -960,7 +1008,7 @@ pub(crate) mod oem {
         fn ouvrir() -> Result<Self> {
             let canal = voie(92)?;
             require(config(1) == 0)?;
-            let annonce = session();
+            let annonce = session()?;
             canal.envoyer(SESSION, &annonce)?;
             require(contenu(&canal.recevoir(SESSION)?)? == annonce)?;
             let etat = consulter(canal, 1, wire::LINK, &[])?;
@@ -974,7 +1022,10 @@ pub(crate) mod oem {
             let s = self.bilan.compte[0] + 1;
             let g = u32::try_from(s).map_err(|_| rt::REFUSED)?;
             envoyer(c, s, wire::TX, &wire::descriptor(0, tx.len() as u16, g))?;
+            #[cfg(not(oem_autonome_ram))]
             c.offrir(s, tx)?;
+            #[cfg(oem_autonome_ram)]
+            self.bilan.flux.offrir(c, 0, tx)?;
             let m = c.recevoir(CONTROL)?;
             if let Ok((h, Error::Closed)) = protocol::read_failure(contenu(&m)?) {
                 require(h.op == wire::TX && h.request == s && h.epoch == config(4))?;
@@ -987,18 +1038,28 @@ pub(crate) mod oem {
             require(wire::word(&q.payload, 34) == 3 && mot(&q.payload, 36) == s)?;
             consulter(c, s, wire::ACK, &s.to_le_bytes())?;
             let rep = consulter(c, s, wire::RX, &[])?;
+            let k = self.copier(s, &rep, rx)?;
+            self.bilan.compter(tx, &rx[..k]);
+            let stats = consulter(c, s, wire::STATS, &[])?;
+            self.bilan.statistiques(&stats.payload[32..96])?;
+            Ok(k)
+        }
+
+        fn copier(&mut self, s: u64, rep: &ReceiveV1, rx: &mut Trame) -> Result<usize> {
+            let c = self.canal;
             let mut k = 0;
             if wire::word(&rep.payload, 10) == 1 {
                 let g = u32::try_from(self.bilan.compte[1] + 1).map_err(|_| rt::REFUSED)?;
                 let longueur = wire::word(&rep.payload, 34);
                 require(rep.payload[32..44] == wire::descriptor(0, longueur, g))?;
                 k = usize::from(longueur);
-                c.prendre(s, &mut rx[..k])?;
+                let dst = rx.get_mut(..k).ok_or(rt::REFUSED)?;
+                #[cfg(not(oem_autonome_ram))]
+                c.prendre(s, dst)?;
+                #[cfg(oem_autonome_ram)]
+                self.bilan.flux.prendre(c, 1, dst)?;
                 consulter(c, s, wire::RELEASE, &wire::descriptor(0, 0, g))?;
             }
-            self.bilan.compter(tx, &rx[..k]);
-            let stats = consulter(c, s, wire::STATS, &[])?;
-            self.bilan.statistiques(&stats.payload[32..96])?;
             Ok(k)
         }
 
@@ -1026,6 +1087,259 @@ pub(crate) mod oem {
         client.fermer()
     }
 
+    /// Version 2 privée, un seul échange à la fois. Le numéro de dialogue
+    /// avance même pour une arrivée sans TX. Il ne remplace ni le numéro TX
+    /// contigu demandé par Ethernet v1, ni la génération de la case RX.
+    #[cfg(oem_autonome_ram)]
+    #[derive(Default)]
+    struct Flux {
+        operations: u64,
+        fragments: [u64; 2],
+        interruption: u64,
+        annonce: u64,
+        partiels: u64,
+    }
+
+    #[cfg(oem_autonome_ram)]
+    impl Flux {
+        fn cle(&self, sens: usize) -> u64 {
+            // Les deux générations de slots sont des u32 sans bouclage.
+            0x4f00_0000_0000_0000 | ((self.operations + 1) << 1) | sens as u64
+        }
+
+        fn progression(&mut self, sens: usize, len: usize, etape: (u64, bool)) -> Result<()> {
+            let (n, coupee) = etape;
+            self.fragments[sens] = self.fragments[sens].checked_add(n).ok_or(rt::REFUSED)?;
+            if coupee {
+                require(n == 1 && self.interruption == 0)?;
+                self.interruption = sens as u64 + 1;
+                self.annonce = len as u64;
+                self.partiels = n;
+                return Err(rt::CANCELLED);
+            }
+            Ok(())
+        }
+        fn prendre(&mut self, c: Canal, sens: usize, dst: &mut [u8]) -> Result<()> {
+            let etape = c.prendre_suivi(self.cle(sens), dst)?;
+            self.progression(sens, dst.len(), etape)
+        }
+        fn offrir(&mut self, c: Canal, sens: usize, source: &[u8]) -> Result<()> {
+            // Injection de l'émetteur après le premier dialogue complet.
+            // Le destinataire ne déduit pas la coupure du choix du scénario.
+            let couper = self.operations == 27 && matches!((config(18), sens), (2, 0) | (3, 1));
+            let etape = c.offrir_suivi(self.cle(sens), source, couper)?;
+            self.progression(sens, source.len(), etape)
+        }
+    }
+
+    #[cfg(oem_autonome_ram)]
+    impl Bilan {
+        fn fin_id(&self) -> u64 {
+            0x5000_0000_0000_0000 | (self.flux.operations + 1)
+        }
+
+        fn verifier_fin(&self, stats: &[u8], credits: usize) -> Result<()> {
+            let [tx, rx, _, _] = self.compte;
+            let f = &self.flux;
+            let recu = rx + u64::from(f.interruption == 2);
+            // Un slot RX reçu mais interrompu est occupé jusqu'à la
+            // révocation locale. Ni livraison ni RELEASE à son sujet.
+            require(
+                core::array::from_fn(|i| mot(stats, i * 8)) == [tx, tx, tx, recu, 0, rx, 0, 0]
+                    && credits == wire::LIMIT
+                    && (f.operations != 0 || f.interruption == 3),
+            )
+        }
+
+        fn fin(&self, stats: &[u8], credits: usize) -> Result<[u64; 4]> {
+            let f = &self.flux;
+            let annule = f.interruption != 0;
+            self.tracer(if annule { 3 } else { 2 });
+            let valeurs = [
+                config(18),
+                f.fragments[0],
+                f.fragments[1],
+                f.interruption,
+                f.annonce,
+                f.partiels,
+                mot(stats, 24),
+                mot(stats, 40),
+                credits as u64,
+                1,
+            ];
+            for (i, v) in valeurs.into_iter().enumerate() {
+                mark(30 + i, v);
+            }
+            if annule {
+                Err(rt::CANCELLED)
+            } else {
+                Ok(self.compte)
+            }
+        }
+    }
+
+    #[cfg(oem_autonome_ram)]
+    impl Service {
+        fn reception_seule(
+            &mut self,
+            b: &mut Bilan,
+            m: ReceiveV1,
+            echange: &mut impl FnMut(u64, Option<&[u8]>, &mut Trame) -> Result<usize>,
+        ) -> Result<()> {
+            let id = b.flux.cle(1);
+            let rang = b.compte[1] + 1;
+            let g = u32::try_from(rang).map_err(|_| rt::REFUSED)?;
+            require(decoder(&m, id, wire::RX, false)?.is_empty())?;
+            let mut tampon = [0; wire::FRAME];
+            let n = match echange(rang, None, &mut tampon) {
+                Ok(n) => n,
+                Err(rt::CANCELLED) => {
+                    b.flux.interruption = 3;
+                    self.canal.envoyer(
+                        CONTROL,
+                        &protocol::failure(entete(id, wire::RX), Error::Closed),
+                    )?;
+                    return Err(rt::CANCELLED);
+                }
+                Err(e) => return Err(e),
+            };
+            require((60..=wire::FRAME).contains(&n))?;
+            let image = &tampon[..n];
+            let p = self.api.port().map_err(|_| rt::REFUSED)?;
+            let slot = p.backend().receive(image).map_err(|_| rt::REFUSED)?;
+            require(slot.generation == g && slot.index == 0)?;
+            self.livrer(id, Some(m), Some(slot), image, b)?;
+            b.compter(&[], image);
+            b.statistiques(&self.traiter(id, wire::STATS, &[])?[32..96])
+        }
+
+        fn terminer(&mut self, b: Bilan, m: ReceiveV1, etat: [u8; 16]) -> Result<[u64; 4]> {
+            let id = b.fin_id();
+            let p = self.api.port().map_err(|_| rt::REFUSED)?;
+            let credits = p.credits(self.bail).map_err(|_| rt::REFUSED)?;
+            let occupes = p.rx_occupes(self.bail).map_err(|_| rt::REFUSED)?;
+            require(credits == wire::LIMIT && occupes == usize::from(b.flux.interruption == 2))?;
+            let stats = self.commande(m, id, wire::STATS, &[])?;
+            b.verifier_fin(&stats[32..96], credits)?;
+            if b.flux.interruption == 0 {
+                require(self.traiter(id, wire::LINK, &[])?[32..48] == etat)?;
+            }
+            self.traiter(id, wire::CLOSE, &[])?;
+            require(
+                self.api.port().map_err(|_| rt::REFUSED)?.credits(self.bail) == Err(Error::Closed),
+            )?;
+            b.fin(&stats[32..96], credits)
+        }
+    }
+
+    #[cfg(oem_autonome_ram)]
+    pub(crate) fn servir_autonome(
+        bail: Binding,
+        mbits: u64,
+        duplex: bool,
+        mut echange: impl FnMut(u64, Option<&[u8]>, &mut Trame) -> Result<usize>,
+    ) -> Result<[u64; 4]> {
+        require((1..=5).contains(&config(18)))?;
+        demarrer(bail, mbits, duplex, |service, mut b, etat| {
+            let p = service.api.port().map_err(|_| rt::REFUSED)?;
+            require(p.backend().receive(&[0; wire::FRAME + 1]) == Err(Error::Invalid))?;
+            loop {
+                let m = service.canal.recevoir(CONTROL)?;
+                let (h, _) = Header::decode(contenu(&m)?).map_err(|_| rt::REFUSED)?;
+                if h.op == wire::STATS {
+                    return service.terminer(b, m, etat);
+                }
+                require(b.flux.interruption == 0)?;
+                let progression = match h.op {
+                    wire::TX => {
+                        service.transferer(&mut b, m, &mut |s, t, r| echange(s, Some(t), r))
+                    }
+                    wire::RX => service.reception_seule(&mut b, m, &mut echange),
+                    _ => Err(rt::REFUSED),
+                };
+                if progression != Err(rt::CANCELLED) || b.flux.interruption == 0 {
+                    progression?;
+                }
+            }
+        })
+    }
+
+    #[cfg(oem_autonome_ram)]
+    impl Client {
+        fn reception_seule(&mut self, dst: &mut Trame) -> Result<usize> {
+            let c = self.canal;
+            let id = self.bilan.flux.cle(1);
+            envoyer(c, id, wire::RX, &[])?;
+            let m = c.recevoir(CONTROL)?;
+            if let Ok((h, Error::Closed)) = protocol::read_failure(contenu(&m)?) {
+                require(h.op == wire::RX && h.request == id && h.epoch == config(4))?;
+                self.bilan.flux.interruption = 3;
+                return Err(rt::CANCELLED);
+            }
+            require(decoder(&m, id, wire::RX, true)?.len() == wire::ENTRY)?;
+            let k = self.copier(id, &m, dst)?;
+            self.bilan.compter(&[], &dst[..k]);
+            let stats = consulter(c, id, wire::STATS, &[])?;
+            self.bilan.statistiques(&stats.payload[32..96])?;
+            Ok(k)
+        }
+
+        fn terminer(self) -> Result<[u64; 4]> {
+            let c = self.canal;
+            let id = self.bilan.fin_id();
+            let stats = consulter(c, id, wire::STATS, &[])?;
+            let chiffres = &stats.payload[32..96];
+            let du = mot(chiffres, 0)
+                .checked_sub(mot(chiffres, 16))
+                .ok_or(rt::REFUSED)?;
+            let credits = wire::LIMIT
+                .checked_sub(usize::try_from(du).map_err(|_| rt::REFUSED)?)
+                .ok_or(rt::REFUSED)?;
+            self.bilan.verifier_fin(chiffres, credits)?;
+            if self.bilan.flux.interruption == 0 {
+                let fin = consulter(c, id, wire::LINK, &[])?;
+                require(fin.payload[32..48] == lien(self.bilan.bps / 1_000_000, true)?)?;
+            }
+            consulter(c, id, wire::CLOSE, &[])?;
+            self.bilan.fin(chiffres, credits)
+        }
+    }
+
+    #[cfg(oem_autonome_ram)]
+    pub(crate) fn client_autonome() -> Result<[u64; 4]> {
+        let cas = config(18);
+        require((1..=5).contains(&cas))?;
+        let mut client = Client::ouvrir()?;
+        let mut temoin = [0x5a; wire::FRAME];
+        let mut hors_profil = [0; wire::FRAME + 1];
+        hors_profil[6..12].copy_from_slice(&A);
+        require(client.transferer(&hors_profil, &mut temoin) == Err(rt::BAD_ARGUMENT))?;
+        if cas != 4 {
+            crate::station_oem::station_autonome(cas == 1, |tx, rx| match tx {
+                Some(t) => client.transferer(t, rx).unwrap(),
+                None => client.reception_seule(rx).unwrap(),
+            });
+        }
+        match cas {
+            2 => {
+                let mut tx = [0; wire::FRAME];
+                let n = crate::station_oem::decouverte(&mut tx);
+                require(
+                    client.transferer(&tx[..n], &mut temoin) == Err(rt::CANCELLED)
+                        && client.bilan.flux.interruption == 1,
+                )?;
+            }
+            3 | 4 => {
+                require(
+                    client.reception_seule(&mut temoin) == Err(rt::CANCELLED)
+                        && client.bilan.flux.interruption == cas - 1,
+                )?;
+            }
+            _ => (),
+        }
+        require(temoin == [0x5a; wire::FRAME])?;
+        client.terminer()
+    }
     #[cfg(test)]
     mod essais {
         use super::*;
@@ -1039,6 +1353,200 @@ pub(crate) mod oem {
                 incarnation: 8,
                 epoch: 9,
                 channel: 93,
+            }
+        }
+
+        #[cfg(oem_autonome_ram)]
+        #[test]
+        fn longueurs_et_capacites_aux_frontieres() {
+            let (tx, rx) = sync_channel(16);
+            rt::installer(91, tx, rx);
+            let c = voie(91).unwrap();
+            let source = core::array::from_fn::<_, 1515, _>(|i| i as u8);
+            for n in
+                (60usize..=1514).filter(|n| matches!(n % 96, 95 | 0 | 1) || matches!(n, 60 | 1514))
+            {
+                let k = n as u64;
+                let progression = Ok((n.div_ceil(96) as u64, false));
+                assert_eq!(c.offrir_suivi(k, &source[..n], false), progression);
+                let mut dst = [0x55; 1516];
+                assert_eq!(c.prendre_suivi(k, &mut dst[1..=n]), progression);
+                assert_eq!(dst[0], 0x55);
+                assert_eq!(source[..n], dst[1..=n]);
+                assert!(dst[n + 1..].iter().all(|v| *v == 0x55));
+            }
+            for (envoye, capacite) in [(95, 96), (96, 95)] {
+                let mut dst = [0x55; 96];
+                c.offrir_suivi(1, &source[..envoye], false).unwrap();
+                assert!(c.prendre_suivi(1, &mut dst[..capacite]).is_err());
+                assert_eq!(dst, [0x55; 96]);
+            }
+            for n in [0, 59, 1515] {
+                let mut dst = [0x55; 1515];
+                assert!(c.offrir_suivi(1, &source[..n], false).is_err());
+                assert!(c.prendre_suivi(1, &mut dst[..n]).is_err());
+                assert_eq!(dst, [0x55; 1515]);
+            }
+        }
+
+        #[cfg(oem_autonome_ram)]
+        #[test]
+        fn fragment_repete_manquant_ou_etranger_sans_livraison_partielle() {
+            // Vrai consommateur de Canal. Deux fils hôtes et fermeture du
+            // canal pour mimer l'absence de tout message après le premier.
+            for faute in 0..9 {
+                let (tx, rx) = sync_channel(2);
+                let (retour, inutile) = sync_channel(0);
+                let emetteur = thread::spawn(move || {
+                    rt::installer(91, tx, inutile);
+                    let c = voie(91).unwrap();
+                    let mut msg = [0u8; 128];
+                    msg[..8].copy_from_slice(&7u64.to_le_bytes());
+                    msg[10..12].copy_from_slice(&193u16.to_le_bytes());
+                    msg[12..20].copy_from_slice(&config(3).to_le_bytes());
+                    msg[20..28].copy_from_slice(&config(4).to_le_bytes());
+                    msg[32..].fill(0x71);
+                    c.envoyer(crate::canal::BYTES, &msg).unwrap();
+                    let n = match faute {
+                        0 => 128, // répétition du premier
+                        1 => {
+                            msg[8] = 192;
+                            33
+                        } // manque le deuxième
+                        2 => return,
+                        3 => {
+                            msg[8] = 96;
+                            msg[0] = 6;
+                            128
+                        } // ancienne opération
+                        4 => {
+                            msg[8] = 96;
+                            msg[10] = 192;
+                            128
+                        } // total incohérent
+                        5 => {
+                            msg[8] = 96;
+                            msg[28..32].copy_from_slice(b"CUT0");
+                            32
+                        }
+                        6 => {
+                            msg[8] = 96;
+                            msg[12] ^= 1;
+                            128
+                        } // ancienne incarnation
+                        7 => {
+                            msg[8] = 96;
+                            msg[20] ^= 1;
+                            128
+                        } // autre époque
+                        _ => {
+                            msg[8] = 96;
+                            msg[28..32].copy_from_slice(b"CUT1");
+                            msg[0] = 6;
+                            32
+                        }
+                    };
+                    c.envoyer(crate::canal::BYTES, &msg[..n]).unwrap();
+                });
+                let destinataire = thread::spawn(move || {
+                    rt::installer(92, retour, rx);
+                    let mut dst = [0x4c; 193];
+                    assert!(voie(92).unwrap().prendre_suivi(7, &mut dst).is_err());
+                    assert_eq!(dst, [0x4c; 193]);
+                });
+                emetteur.join().unwrap();
+                destinataire.join().unwrap();
+            }
+        }
+
+        #[cfg(oem_autonome_ram)]
+        #[test]
+        fn station_sans_tx_et_deux_tours_avec_interruption_bornee() {
+            for cas in 1..=5 {
+                let (tx, rx) = sync_channel(0);
+                let (retour, reponses) = sync_channel(0);
+                let pilote = thread::spawn(move || {
+                    rt::installer(91, retour, rx);
+                    rt::scenario(cas);
+                    let mut pair = crate::station_oem::Serveur::neuf();
+                    let (mut t, mut r, mut autonomes) = (0, 0, 0);
+                    let res = servir_autonome(bail(), 1000, true, |rang, trame, sortie| {
+                        if let Some(trame) = trame {
+                            t += 1;
+                            assert_eq!(rang, t);
+                            let n = pair.reponse_verifiee(trame, sortie).unwrap();
+                            r += u64::from(n != 0);
+                            Ok(n)
+                        } else {
+                            assert_eq!(rang, r + 1);
+                            if cas == 4 {
+                                assert_eq!((t, r), (0, 0));
+                                return Err(rt::CANCELLED);
+                            }
+                            assert_eq!(rang, [1, 22, 23, 24, 26, 27, 28][autonomes]);
+                            r += 1;
+                            autonomes += 1;
+                            Ok(
+                                crate::station_oem::datagramme_autonome(autonomes as u64, sortie)
+                                    .unwrap(),
+                            )
+                        }
+                    });
+                    if cas != 4 {
+                        pair.verifier();
+                    }
+                    assert_eq!(
+                        (t, r),
+                        match cas {
+                            1 => (513, 514),
+                            3 => (26, 22),
+                            4 => (0, 0),
+                            _ => (26, 21),
+                        }
+                    );
+                    (res, rt::bilan(), rt::transferts())
+                });
+                let station = thread::spawn(move || {
+                    rt::installer(92, tx, reponses);
+                    rt::scenario(cas);
+                    (client_autonome(), rt::bilan(), rt::transferts())
+                });
+                let resultat = pilote.join().unwrap();
+                assert_eq!(resultat, station.join().unwrap());
+                let (sortie, bilan, transferts) = resultat;
+                let (compte, empreintes) = match cas {
+                    1 => (
+                        [513, 514, 45948, 47958],
+                        [0xb58cc45a31ec806b, 0x2c0404a0d0b7eb6c],
+                    ),
+                    4 => ([0; 4], [0xcbf29ce484222325; 2]),
+                    _ => (
+                        [26, 21, 2698, 3844],
+                        [0x947150a358daf691, 0x1c030b71433c3e76],
+                    ),
+                };
+                let annule = matches!(cas, 2..=4);
+                assert_eq!(
+                    sortie,
+                    if annule {
+                        Err(rt::CANCELLED)
+                    } else {
+                        Ok(compte)
+                    }
+                );
+                assert_eq!(bilan[1..5], compte);
+                assert_eq!(bilan[5..7], empreintes);
+                assert_eq!(bilan[7], if annule { 3 } else { 2 });
+                assert_eq!(
+                    transferts,
+                    match cas {
+                        1 => [1, 707, 729, 0, 0, 0, 514, 514, 8, 1],
+                        2 => [2, 38, 48, 1, 342, 1, 21, 21, 8, 1],
+                        3 => [3, 37, 49, 2, 97, 1, 22, 21, 8, 1],
+                        4 => [4, 0, 0, 3, 0, 0, 0, 0, 8, 1],
+                        _ => [5, 37, 48, 0, 0, 0, 21, 21, 8, 1],
+                    }
+                );
             }
         }
         // Un transport de morceaux hôte, deux fils synchrones, aucun PORTAL.
@@ -1233,7 +1741,8 @@ mod runtime {
     }
     thread_local! {
         static FIL:OnceCell<Liaison> = const { OnceCell::new() };
-        static ETAT:Cell<[u64;8]> = const { Cell::new([0;8]) };
+        static ETAT:Cell<[u64;20]> = const { Cell::new([0;20]) };
+        static SCENARIO:Cell<u64> = const { Cell::new(0) };
     }
     pub fn installer(role: u64, tx: SyncSender<ReceiveV1>, rx: Receiver<ReceiveV1>) {
         installer_cas(role, tx, rx, 10)
@@ -1261,17 +1770,26 @@ mod runtime {
                 8 => f.get().unwrap().cas,
                 16 => 16,
                 17 => 17,
+                18 => SCENARIO.get(),
                 _ => panic!(),
             }
         })
     }
     pub fn mark(i: usize, v: u64) {
-        let mut b = bilan();
+        let mut b = ETAT.get();
         b[i - 20] = v;
         ETAT.set(b);
     }
     pub fn bilan() -> [u64; 8] {
-        ETAT.get()
+        ETAT.get()[..8].try_into().unwrap()
+    }
+    #[cfg(oem_autonome_ram)]
+    pub fn scenario(cas: u64) {
+        SCENARIO.set(cas);
+    }
+    #[cfg(oem_autonome_ram)]
+    pub fn transferts() -> [u64; 10] {
+        ETAT.get()[10..].try_into().unwrap()
     }
     pub fn call(_: u64, _: u64, _: u64, _: u64) -> Reply {
         panic!()
