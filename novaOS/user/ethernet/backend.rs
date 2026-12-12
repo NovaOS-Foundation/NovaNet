@@ -1314,6 +1314,19 @@ pub(crate) mod oem {
         let mut hors_profil = [0; wire::FRAME + 1];
         hors_profil[6..12].copy_from_slice(&A);
         require(client.transferer(&hors_profil, &mut temoin) == Err(rt::BAD_ARGUMENT))?;
+        #[cfg(oem_observe_ram)]
+        if cas != 4 {
+            // Le volume est une consigne du seul générateur client. Ni le
+            // pilote ni le service n'en ont besoin pour terminer leur session.
+            let dernier = config(14);
+            let offres = u8::try_from(config(15)).map_err(|_| rt::BAD_ARGUMENT)?;
+            require(cas == 1 && crate::station_oem::programme_admis(dernier, offres))?;
+            crate::station_oem::station_variable(dernier, offres, |tx, rx| match tx {
+                Some(t) => client.transferer(t, rx).unwrap(),
+                None => client.reception_seule(rx).unwrap(),
+            });
+        }
+        #[cfg(not(oem_observe_ram))]
         if cas != 4 {
             crate::station_oem::station_autonome(cas == 1, |tx, rx| match tx {
                 Some(t) => client.transferer(t, rx).unwrap(),
@@ -1459,7 +1472,48 @@ pub(crate) mod oem {
             }
         }
 
-        #[cfg(oem_autonome_ram)]
+        #[cfg(oem_observe_ram)]
+        #[test]
+        fn charge_du_seul_client_et_statistiques_effectives() {
+            for (fin, offres, compte) in [
+                (0, 1, [0, 1, 0, 1514]),
+                (26, 1, [26, 21, 2698, 3844]),
+                (31, 2, [31, 27, 3155, 4398]),
+                (257, 7, [257, 258, 23228, 25238]),
+                (513, 7, [513, 514, 45948, 47958]),
+            ] {
+                let (tx, rx) = sync_channel(0);
+                let (retour, reponses) = sync_channel(0);
+                let service = thread::spawn(move || {
+                    rt::installer(91, retour, rx);
+                    rt::scenario(1);
+                    let mut pair = crate::station_oem::Serveur::neuf();
+                    let mut arrivees = 0;
+                    let res = servir_autonome(bail(), 1000, true, |_, trame, sortie| {
+                        if let Some(trame) = trame {
+                            Ok(pair.reponse_verifiee(trame, sortie).unwrap())
+                        } else {
+                            arrivees += 1;
+                            Ok(crate::station_oem::datagramme_autonome(arrivees, sortie).unwrap())
+                        }
+                    });
+                    (res, rt::bilan(), rt::transferts())
+                });
+                let client = thread::spawn(move || {
+                    rt::installer(92, tx, reponses);
+                    rt::scenario(1);
+                    rt::charge(fin, offres);
+                    (client_autonome(), rt::bilan(), rt::transferts())
+                });
+                let observe = service.join().unwrap();
+                assert_eq!(observe, client.join().unwrap());
+                assert_eq!(observe.0, Ok(compte));
+                assert_eq!(observe.1[1..5], compte);
+                assert_eq!(observe.1[7], 2);
+            }
+        }
+
+        #[cfg(all(oem_autonome_ram, not(oem_observe_ram)))]
         #[test]
         fn station_sans_tx_et_deux_tours_avec_interruption_bornee() {
             for cas in 1..=5 {
@@ -1743,12 +1797,18 @@ mod runtime {
         static FIL:OnceCell<Liaison> = const { OnceCell::new() };
         static ETAT:Cell<[u64;20]> = const { Cell::new([0;20]) };
         static SCENARIO:Cell<u64> = const { Cell::new(0) };
+        #[cfg(oem_observe_ram)]
+        static CHARGE:OnceCell<[u64;2]> = const { OnceCell::new() };
     }
     pub fn installer(role: u64, tx: SyncSender<ReceiveV1>, rx: Receiver<ReceiveV1>) {
         installer_cas(role, tx, rx, 10)
     }
     pub fn installer_cas(role: u64, tx: SyncSender<ReceiveV1>, rx: Receiver<ReceiveV1>, cas: u64) {
         FIL.with(|f| assert!(f.set(Liaison { role, tx, rx, cas }).is_ok()));
+    }
+    #[cfg(oem_observe_ram)]
+    pub fn charge(fin: u64, offres: u64) {
+        CHARGE.with(|c| assert!(c.set([fin, offres]).is_ok()));
     }
     pub fn config(i: usize) -> u64 {
         FIL.with(|f| {
@@ -1768,6 +1828,8 @@ mod runtime {
                 5 | 6 => u64::from_le_bytes([7; 8]),
                 7 => 0,
                 8 => f.get().unwrap().cas,
+                #[cfg(oem_observe_ram)]
+                14 | 15 if role == 92 => CHARGE.with(|c| c.get().unwrap()[i - 14]),
                 16 => 16,
                 17 => 17,
                 18 => SCENARIO.get(),
