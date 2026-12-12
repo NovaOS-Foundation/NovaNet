@@ -84,9 +84,8 @@ impl Service {
                 Op::Close if observateur => (),
                 Op::PortStatus if q.generation!=self.peer.epoch=>return Err(REVOKED),
                 Op::PortStatus=>{
-                    let mbps=u16::try_from(self.lien_ouverture>>1).map_err(|_|REFUSED)?;
-                    if mbps==0 {return Err(REFUSED);}
-                    statut=Some(PortStatus{mbps,full_duplex:self.lien_ouverture&1!=0,
+                    let (mbps,full_duplex)=backend::statut_etroit(self.lien_ouverture).ok_or(REFUSED)?;
+                    statut=Some(PortStatus{mbps,full_duplex,
                                           received:stats.rx,completed_tx:stats.complete});
                 }
                 _=>return Err(DENIED)
