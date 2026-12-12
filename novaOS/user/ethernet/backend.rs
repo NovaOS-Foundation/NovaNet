@@ -38,7 +38,7 @@ pub(crate) fn statut_etroit(echantillon: u64) -> Option<(u16, bool)> {
 #[path = "../../abi/net_config.rs"]
 mod ncfg;
 
-#[cfg(all(test, renegociation_ram))]
+#[cfg(all(test, any(renegociation_ram, oem_novanet_ram)))]
 #[allow(dead_code)]
 #[path = "../../abi/native.rs"]
 mod abi;
@@ -604,5 +604,714 @@ pub(crate) mod renegociation {
                 client.join().unwrap();
             }
         }
+    }
+}
+
+/// Variante privée OEM RAM. Le pilote héberge le service Ethernet v1. Le client
+/// de la pile ne reçoit que les deux canaux. Le titre PORTAL reste au pilote.
+#[cfg(oem_novanet_ram)]
+pub(crate) mod oem {
+    #[cfg(not(test))]
+    use crate::canal::mark;
+    use crate::canal::{CONTROL, Canal, require};
+    #[cfg(test)]
+    use crate::runtime::mark;
+    use crate::runtime::{self as rt, ReceiveV1, Result, config};
+    use crate::station_oem::A;
+    use ethernet_v1::{
+        ADMIN, Binding, Error, OBSERVE, RX_RIGHT, Stage, TX_RIGHT, Ticket,
+        protocol::{self, Endpoint},
+        wire::{self, Header},
+    };
+
+    const CLIENT: u8 = TX_RIGHT | RX_RIGHT | OBSERVE;
+    const SESSION: u64 = u64::from_le_bytes(*b"OEMSVC01");
+    type Trame = [u8; wire::FRAME];
+
+    fn voie(role: u64) -> Result<Canal> {
+        require(config(0) == role && config(16) != 0 && config(17) != 0)?;
+        // Fragments rendez-vous existants. Aucune page de slot DMA partagée.
+        Ok(Canal {
+            tx: config(16),
+            rx: config(17),
+            page: 0,
+            boite: false,
+        })
+    }
+
+    fn session() -> [u8; 64] {
+        let mut s = [0; 64];
+        s[..8].copy_from_slice(b"OEMSVC01");
+        s[8] = CLIENT;
+        s[9] = 71;
+        for (i, index) in (2..=7).enumerate() {
+            s[16 + i * 8..24 + i * 8].copy_from_slice(&config(index).to_le_bytes());
+        }
+        s
+    }
+
+    fn lien(mbits: u64, duplex: bool) -> Result<[u8; 16]> {
+        require(matches!(mbits, 10 | 100 | 1000) && duplex)?;
+        let bps = mbits.checked_mul(1_000_000).ok_or(rt::REFUSED)?;
+        let mut etat = [0; 16];
+        etat[..2].copy_from_slice(&[2, 2]);
+        etat[8..].copy_from_slice(&bps.to_le_bytes());
+        Ok(etat)
+    }
+
+    fn mot(b: &[u8], i: usize) -> u64 {
+        u64::from_le_bytes(b[i..i + 8].try_into().unwrap())
+    }
+
+    fn contenu(m: &ReceiveV1) -> Result<&[u8]> {
+        require(m.handle == 0 && m.len <= 128)?;
+        Ok(&m.payload[..m.len as usize])
+    }
+
+    fn entete(s: u64, op: u16) -> Header {
+        Header {
+            epoch: config(4),
+            request: s,
+            op,
+            count: u16::from(matches!(op, wire::TX | wire::RELEASE)),
+            reply: false,
+        }
+    }
+
+    fn decoder(m: &ReceiveV1, s: u64, op: u16, reply: bool) -> Result<&[u8]> {
+        let (h, b) = Header::decode(contenu(m)?).map_err(|_| rt::REFUSED)?;
+        require(
+            h.epoch == config(4)
+                && h.request == s
+                && h.op == op
+                && h.reply == reply
+                && h.count <= 1,
+        )?;
+        Ok(b)
+    }
+
+    fn coder(s: u64, op: u16, corps: &[u8], dst: &mut [u8; 128]) -> Result<usize> {
+        entete(s, op).encode(dst, corps).map_err(|_| rt::REFUSED)
+    }
+
+    // Les empreintes servent uniquement au lecteur hors ligne. Les deux
+    // extrémités cumulent indépendamment les octets qu'elles ont manipulés.
+    struct Bilan {
+        bps: u64,
+        compte: [u64; 4],
+        empreintes: [u64; 2],
+    }
+
+    impl Bilan {
+        fn ouvrir(etat: &[u8]) -> Result<Self> {
+            let bps = mot(etat, 8);
+            require(etat == lien(bps / 1_000_000, true)?)?;
+            let b = Self {
+                bps,
+                compte: [0; 4],
+                empreintes: [0xcbf29ce484222325; 2],
+            };
+            b.tracer(1);
+            Ok(b)
+        }
+
+        fn compter(&mut self, tx: &[u8], rx: &[u8]) {
+            for (i, f) in [tx, rx].into_iter().enumerate() {
+                if f.is_empty() {
+                    continue;
+                }
+                // Taille <= FRAME, rang borné par la génération u32 du slot.
+                self.compte[i] += 1;
+                self.compte[i + 2] += f.len() as u64;
+                for o in (f.len() as u16).to_le_bytes().iter().chain(f) {
+                    self.empreintes[i] =
+                        (self.empreintes[i] ^ u64::from(*o)).wrapping_mul(0x100000001b3);
+                }
+            }
+        }
+
+        fn tracer(&self, etat: u64) {
+            mark(20, self.bps);
+            for (i, &v) in self.compte.iter().chain(&self.empreintes).enumerate() {
+                mark(21 + i, v);
+            }
+            mark(27, etat);
+        }
+
+        fn statistiques(&self, corps: &[u8]) -> Result<()> {
+            let [tx, rx, _, _] = self.compte;
+            require(core::array::from_fn(|i| mot(corps, 8 * i)) == [tx, tx, tx, rx, 0, rx, 0, 0])
+        }
+    }
+
+    struct Service {
+        api: Endpoint,
+        bail: Binding,
+        canal: Canal,
+    }
+
+    impl Service {
+        fn interne(&mut self, op: u16, corps: &[u8]) -> Result<[u8; 128]> {
+            let mut demande = [0; 128];
+            let n = coder(1, op, corps, &mut demande)?;
+            let mut reponse = [0; 128];
+            let m = self
+                .api
+                .exchange(self.bail, &demande[..n], &[], &mut reponse)
+                .map_err(|_| rt::REFUSED)?;
+            let (h, _) = Header::decode(&reponse[..m]).map_err(|_| rt::REFUSED)?;
+            require(h.reply && h.epoch == self.bail.epoch && h.op == op && h.request == 1)?;
+            Ok(reponse)
+        }
+
+        // L'opération attendue et son contenu sont imposés par l'étape du
+        // service. Les demandes clientes ne sont jamais traitées comme ADMIN.
+        fn traiter(&mut self, s: u64, op: u16, corps: &[u8]) -> Result<[u8; 128]> {
+            let m = self.canal.recevoir(CONTROL)?;
+            self.commande(m, s, op, corps)
+        }
+
+        fn commande(&mut self, m: ReceiveV1, s: u64, op: u16, corps: &[u8]) -> Result<[u8; 128]> {
+            require(decoder(&m, s, op, false)? == corps)?;
+            let mut reponse = [0; 128];
+            let n = self
+                .api
+                .exchange(self.bail, contenu(&m)?, &[], &mut reponse)
+                .map_err(|_| rt::REFUSED)?;
+            self.canal.envoyer(CONTROL, &reponse[..n])?;
+            Ok(reponse)
+        }
+
+        fn transition(&mut self, t: Ticket, de: Stage, vers: Stage) -> Result<()> {
+            self.api
+                .port()
+                .map_err(|_| rt::REFUSED)?
+                .backend()
+                .transition(t, de, vers)
+                .map_err(|_| rt::REFUSED)
+        }
+
+        fn transferer(
+            &mut self,
+            bilan: &mut Bilan,
+            m: ReceiveV1,
+            echange: &mut impl FnMut(u64, &[u8], &mut Trame) -> Result<usize>,
+        ) -> Result<()> {
+            let s = bilan.compte[0] + 1;
+            let corps = decoder(&m, s, wire::TX, false)?;
+            let n = wire::word(corps, 2);
+            let generation = u32::try_from(s).map_err(|_| rt::REFUSED)?;
+            require(n >= 60 && corps == wire::descriptor(0, n, generation))?;
+            let mut emission = [0; wire::FRAME];
+            let tx = &mut emission[..usize::from(n)];
+            self.canal.prendre(s, tx)?;
+            let mut recu = [0; 128];
+            let len = self
+                .api
+                .exchange(self.bail, contenu(&m)?, &[tx], &mut recu)
+                .map_err(|_| rt::REFUSED)?;
+            let ticket = Ticket {
+                binding: self.bail,
+                request: s,
+                index: 0,
+            };
+            self.transition(ticket, Stage::Admitted, Stage::Publishing)?;
+            let mut reception = [0; wire::FRAME];
+            let suite = {
+                let backend = self.api.port().map_err(|_| rt::REFUSED)?.backend();
+                let image = backend.image(ticket).map_err(|_| rt::REFUSED)?;
+                require(image == tx)?;
+                echange(s, image, &mut reception)
+            };
+            // Aucune fin tirée d'un avis. Le retour nominal du pilote suit la
+            // récolte TX et celle de toute RX effectivement déposée.
+            let k = match suite {
+                Ok(k) if k == 0 || (60..=wire::FRAME).contains(&k) => k,
+                autre => {
+                    let p = self.api.port().map_err(|_| rt::REFUSED)?;
+                    p.backend().incertain(ticket).map_err(|_| rt::REFUSED)?;
+                    require(
+                        p.status(self.bail, ticket) == Ok(Stage::Unknown)
+                            && p.credits(self.bail) == Ok(wire::LIMIT - 1)
+                            && p.observe(self.bail).map(|(_, stats)| stats.complete) == Ok(s - 1),
+                    )?;
+                    let erreur = autre.err().unwrap_or(rt::REFUSED);
+                    let cause = if erreur == rt::CANCELLED {
+                        Error::Closed
+                    } else {
+                        Error::State
+                    };
+                    bilan.tracer(3);
+                    self.canal
+                        .envoyer(CONTROL, &protocol::failure(entete(s, wire::TX), cause))?;
+                    return Err(erreur);
+                }
+            };
+            self.transition(ticket, Stage::Publishing, Stage::Published)?;
+            self.transition(ticket, Stage::Published, Stage::Complete)?;
+            let rx = &reception[..k];
+            let slot = if k == 0 {
+                None
+            } else {
+                Some(
+                    self.api
+                        .port()
+                        .map_err(|_| rt::REFUSED)?
+                        .backend()
+                        .receive(rx)
+                        .map_err(|_| rt::REFUSED)?,
+                )
+            };
+            self.canal.envoyer(CONTROL, &recu[..len])?;
+            self.traiter(s, wire::QUERY, &s.to_le_bytes())?;
+            self.traiter(s, wire::ACK, &s.to_le_bytes())?;
+            let reponse = self.traiter(s, wire::RX, &[])?;
+            require(wire::word(&reponse, 10) == u16::from(slot.is_some()))?;
+            if let Some(slot) = slot {
+                require(
+                    reponse[32..44] == wire::descriptor(slot.index, k as u16, slot.generation),
+                )?;
+                let relu = self
+                    .api
+                    .port()
+                    .map_err(|_| rt::REFUSED)?
+                    .read_rx(self.bail, slot)
+                    .map_err(|_| rt::REFUSED)?;
+                require(relu == rx)?;
+                self.canal.offrir(s, relu)?;
+                self.traiter(
+                    s,
+                    wire::RELEASE,
+                    &wire::descriptor(slot.index, 0, slot.generation),
+                )?;
+            }
+            let p = self.api.port().map_err(|_| rt::REFUSED)?;
+            require(p.credits(self.bail) == Ok(wire::LIMIT) && p.rx_occupes(self.bail) == Ok(0))?;
+            bilan.compter(tx, rx);
+            bilan.statistiques(&self.traiter(s, wire::STATS, &[])?[32..96])
+        }
+    }
+
+    pub(crate) fn servir(
+        bail: Binding,
+        mbits: u64,
+        duplex: bool,
+        mut echange: impl FnMut(u64, &[u8], &mut Trame) -> Result<usize>,
+    ) -> Result<[u64; 4]> {
+        let c = voie(91)?;
+        require(
+            bail.port == 71
+                && bail.channel == config(1)
+                && bail.owner == config(2)
+                && bail.incarnation == config(3)
+                && bail.epoch == config(4)
+                && mot(&bail.boot, 0) == config(5)
+                && mot(&bail.boot, 8) == config(6),
+        )?;
+        let etat = lien(mbits, duplex)?;
+        let annonce = session();
+        require(contenu(&c.recevoir(SESSION)?)? == annonce)?;
+        let mut service = Service {
+            api: Endpoint::new(bail, CLIENT | ADMIN, 0, A),
+            bail,
+            canal: c,
+        };
+        service.interne(wire::NEGOTIATE, &[0; 16])?;
+        let ouvert = service.interne(wire::OPEN, &[CLIENT | ADMIN, 0, 0, 0, 0, 0, 0, 0])?;
+        require(ouvert[32] == CLIENT | ADMIN && ouvert[38..44] == A)?;
+        service.interne(wire::SET_LINK, &etat)?;
+        require(service.interne(wire::LINK, &[])?[32..48] == etat)?;
+        c.envoyer(SESSION, &annonce)?;
+        require(service.traiter(1, wire::LINK, &[])?[32..48] == etat)?;
+        let mut bilan = Bilan::ouvrir(&etat)?;
+        loop {
+            let m = c.recevoir(CONTROL)?;
+            let (h, _) = Header::decode(contenu(&m)?).map_err(|_| rt::REFUSED)?;
+            if h.op == wire::LINK {
+                let s = bilan.compte[0];
+                require(s != 0 && service.commande(m, s, wire::LINK, &[])?[32..48] == etat)?;
+                service.traiter(s, wire::CLOSE, &[])?;
+                bilan.tracer(2);
+                return Ok(bilan.compte);
+            }
+            service.transferer(&mut bilan, m, &mut echange)?;
+        }
+    }
+
+    fn envoyer(c: Canal, s: u64, op: u16, corps: &[u8]) -> Result<()> {
+        let mut demande = [0; 128];
+        let n = coder(s, op, corps, &mut demande)?;
+        c.envoyer(CONTROL, &demande[..n])
+    }
+
+    fn consulter(c: Canal, s: u64, op: u16, corps: &[u8]) -> Result<ReceiveV1> {
+        envoyer(c, s, op, corps)?;
+        let m = c.recevoir(CONTROL)?;
+        decoder(&m, s, op, true)?;
+        Ok(m)
+    }
+
+    struct Client {
+        canal: Canal,
+        bilan: Bilan,
+    }
+
+    impl Client {
+        fn ouvrir() -> Result<Self> {
+            let canal = voie(92)?;
+            require(config(1) == 0)?;
+            let annonce = session();
+            canal.envoyer(SESSION, &annonce)?;
+            require(contenu(&canal.recevoir(SESSION)?)? == annonce)?;
+            let etat = consulter(canal, 1, wire::LINK, &[])?;
+            let bilan = Bilan::ouvrir(&etat.payload[32..48])?;
+            Ok(Self { canal, bilan })
+        }
+
+        fn transferer(&mut self, tx: &[u8], rx: &mut Trame) -> Result<usize> {
+            let c = self.canal;
+            require((60..=wire::FRAME).contains(&tx.len()) && tx[6..12] == A)?;
+            let s = self.bilan.compte[0] + 1;
+            let g = u32::try_from(s).map_err(|_| rt::REFUSED)?;
+            envoyer(c, s, wire::TX, &wire::descriptor(0, tx.len() as u16, g))?;
+            c.offrir(s, tx)?;
+            let m = c.recevoir(CONTROL)?;
+            if let Ok((h, Error::Closed)) = protocol::read_failure(contenu(&m)?) {
+                require(h.op == wire::TX && h.request == s && h.epoch == config(4))?;
+                self.bilan.tracer(3);
+                return Err(rt::CANCELLED);
+            }
+            let recu = decoder(&m, s, wire::TX, true)?;
+            require(wire::word(recu, 2) == 0 && mot(recu, 4) == s)?;
+            let q = consulter(c, s, wire::QUERY, &s.to_le_bytes())?;
+            require(wire::word(&q.payload, 34) == 3 && mot(&q.payload, 36) == s)?;
+            consulter(c, s, wire::ACK, &s.to_le_bytes())?;
+            let rep = consulter(c, s, wire::RX, &[])?;
+            let mut k = 0;
+            if wire::word(&rep.payload, 10) == 1 {
+                let g = u32::try_from(self.bilan.compte[1] + 1).map_err(|_| rt::REFUSED)?;
+                let longueur = wire::word(&rep.payload, 34);
+                require(rep.payload[32..44] == wire::descriptor(0, longueur, g))?;
+                k = usize::from(longueur);
+                c.prendre(s, &mut rx[..k])?;
+                consulter(c, s, wire::RELEASE, &wire::descriptor(0, 0, g))?;
+            }
+            self.bilan.compter(tx, &rx[..k]);
+            let stats = consulter(c, s, wire::STATS, &[])?;
+            self.bilan.statistiques(&stats.payload[32..96])?;
+            Ok(k)
+        }
+
+        fn fermer(self) -> Result<[u64; 4]> {
+            let s = self.bilan.compte[0];
+            let fin = consulter(self.canal, s, wire::LINK, &[])?;
+            require(fin.payload[32..48] == lien(self.bilan.bps / 1_000_000, true)?)?;
+            consulter(self.canal, s, wire::CLOSE, &[])?;
+            self.bilan.tracer(2);
+            Ok(self.bilan.compte)
+        }
+    }
+
+    pub(crate) fn client() -> Result<[u64; 4]> {
+        let mut client = Client::ouvrir()?;
+        if config(8) == 25 {
+            // Le processus s'arrête sur le refus de la première découverte.
+            // Ne pas offrir de réponse vide à la machine DHCP de la station.
+            let mut tx = [0; wire::FRAME];
+            let n = crate::station_oem::decouverte(&mut tx);
+            client.transferer(&tx[..n], &mut [0; wire::FRAME])?;
+            return Err(rt::REFUSED);
+        }
+        crate::station_oem::station(|tx, rx| client.transferer(tx, rx).unwrap());
+        client.fermer()
+    }
+
+    #[cfg(test)]
+    mod essais {
+        use super::*;
+        use std::{sync::mpsc::sync_channel, thread};
+
+        fn bail() -> Binding {
+            Binding {
+                boot: [7; 16],
+                port: 71,
+                owner: 91,
+                incarnation: 8,
+                epoch: 9,
+                channel: 93,
+            }
+        }
+        // Un transport de morceaux hôte, deux fils synchrones, aucun PORTAL.
+        fn paire(mode: u64, perte: bool) {
+            let (tx, rx) = sync_channel(0);
+            let (retour, reponses) = sync_channel(0);
+            let longueurs = [60, 97, 128, 255, 1514];
+            let pilote = thread::spawn(move || {
+                rt::installer(91, retour, rx);
+                let r = servir(bail(), mode, true, |s, t, r| {
+                    let i = (s - 1) as usize;
+                    assert_eq!(t.len(), longueurs[i]);
+                    assert_eq!(&t[6..12], &A);
+                    assert!(t[12..].iter().all(|&x| x == i as u8));
+                    if perte {
+                        return Err(rt::CANCELLED);
+                    }
+                    if i == 1 {
+                        return Ok(0);
+                    }
+                    r[..6].copy_from_slice(&A);
+                    r[6..t.len()].fill(100 + i as u8);
+                    Ok(t.len())
+                });
+                (r, rt::bilan())
+            });
+            let client = thread::spawn(move || {
+                rt::installer(92, tx, reponses);
+                let mut c = Client::ouvrir().unwrap();
+                for (i, n) in longueurs.into_iter().enumerate() {
+                    let mut t = [i as u8; wire::FRAME];
+                    t[6..12].copy_from_slice(&A);
+                    let mut r = [0x55; wire::FRAME];
+                    let recu = c.transferer(&t[..n], &mut r);
+                    if perte {
+                        assert_eq!(i, 0);
+                        assert_eq!(recu, Err(rt::CANCELLED));
+                        return (Err(rt::CANCELLED), rt::bilan());
+                    }
+                    let k = recu.unwrap();
+                    assert_eq!(k, if i == 1 { 0 } else { n });
+                    if k != 0 {
+                        assert_eq!(&r[..6], &A);
+                        assert!(r[6..k].iter().all(|&x| x == 100 + i as u8));
+                    }
+                    assert!(r[k..].iter().all(|&x| x == 0x55));
+                }
+                (c.fermer(), rt::bilan())
+            });
+            let sortie = pilote.join().unwrap();
+            assert_eq!(sortie, client.join().unwrap());
+            assert_eq!(sortie.1[0], mode * 1_000_000);
+            if perte {
+                assert_eq!(sortie.0, Err(rt::CANCELLED));
+                assert_eq!(sortie.1[1..5], [0; 4]);
+                assert_eq!(sortie.1[7], 3);
+            } else {
+                assert_eq!(sortie.0, Ok([5, 4, 2054, 1957]));
+                assert_eq!(sortie.1[7], 2);
+            }
+        }
+
+        #[test]
+        fn fragments_credits_absence_de_reponse_et_fermeture() {
+            for mode in [10, 100, 1000] {
+                paire(mode, false)
+            }
+        }
+
+        #[test]
+        fn interruption_avant_confirmation_sans_credit() {
+            paire(1000, true)
+        }
+
+        #[test]
+        fn station_novanet_par_endpoint_et_fragments() {
+            for cas in [10, 25] {
+                let (tx, rx) = sync_channel(0);
+                let (retour, reponses) = sync_channel(0);
+                let pilote = thread::spawn(move || {
+                    rt::installer_cas(91, retour, rx, cas);
+                    let mut pair = crate::station_oem::Serveur::neuf();
+                    let r = servir(bail(), 1000, true, |s, t, r| {
+                        let n = pair.reponse_verifiee(t, r).ok_or(rt::REFUSED)?;
+                        if cas == 25 {
+                            assert!(s == 1 && n != 0);
+                            return Err(rt::CANCELLED);
+                        }
+                        Ok(n)
+                    });
+                    if cas != 25 {
+                        pair.verifier();
+                    }
+                    (r, rt::bilan())
+                });
+                let station = thread::spawn(move || {
+                    rt::installer_cas(92, tx, reponses, cas);
+                    (client(), rt::bilan())
+                });
+                let resultat = pilote.join().unwrap();
+                assert_eq!(resultat, station.join().unwrap());
+                if cas == 25 {
+                    assert_eq!(resultat.0, Err(rt::CANCELLED));
+                    assert_eq!(resultat.1[7], 3);
+                } else {
+                    // Oracle du fil indépendant (fil_net2), aucun retour injecté.
+                    assert_eq!(resultat.0, Ok([26, 20, 2698, 2330]));
+                    assert_eq!(
+                        resultat.1,
+                        [
+                            1_000_000_000,
+                            26,
+                            20,
+                            2698,
+                            2330,
+                            0x947150a358daf691,
+                            0x29f3f28d011b47e2,
+                            2
+                        ]
+                    );
+                }
+            }
+        }
+
+        #[test]
+        fn session_et_demandes_hors_profil() {
+            for (m, d) in [
+                (0, true),
+                (10, false),
+                (1000, false),
+                (2500, true),
+                (u64::MAX, true),
+            ] {
+                assert!(lien(m, d).is_err());
+            }
+            let (tx, rx) = sync_channel(1);
+            rt::installer(91, tx, rx);
+            let mut ancienne = bail();
+            ancienne.incarnation -= 1;
+            assert!(servir(ancienne, 10, true, |_, _, _| panic!()).is_err());
+            let c = voie(91).unwrap();
+            // Créneau à une seule trame. Rejet avant toute lecture de fragments.
+            let mut s = Service {
+                api: Endpoint::new(bail(), CLIENT | ADMIN, 0, A),
+                bail: bail(),
+                canal: c,
+            };
+            let mut bilan = Bilan::ouvrir(&lien(100, true).unwrap()).unwrap();
+            envoyer(c, 1, wire::TX, &wire::descriptor(0, 59, 1)).unwrap();
+            let m = c.recevoir(CONTROL).unwrap();
+            assert!(
+                s.transferer(&mut bilan, m, &mut |_, _, _| panic!())
+                    .is_err()
+            );
+            assert!(envoyer(c, 1, wire::TX, &wire::descriptor(0, 1515, 1)).is_err());
+            envoyer(c, 1, wire::SET_LINK, &lien(100, true).unwrap()).unwrap();
+            let m = c.recevoir(CONTROL).unwrap();
+            assert!(decoder(&m, 1, wire::LINK, false).is_err());
+            envoyer(c, 1, wire::TX, &wire::descriptor(0, 60, 1)).unwrap();
+            let mut m = c.recevoir(CONTROL).unwrap();
+            assert!(decoder(&m, 2, wire::TX, false).is_err());
+            m.payload[16] ^= 1;
+            assert!(decoder(&m, 1, wire::TX, false).is_err());
+        }
+    }
+}
+
+#[cfg(all(test, oem_novanet_ram))]
+#[allow(dead_code)]
+#[path = "canal.rs"]
+mod canal;
+
+#[cfg(all(test, oem_novanet_ram))]
+#[path = "../../tests/ethernet_pci/net2/station_oem.rs"]
+mod station_oem;
+
+#[cfg(all(test, oem_novanet_ram))]
+mod runtime {
+    pub use super::abi::*;
+    use std::{
+        cell::{Cell, OnceCell},
+        sync::mpsc::{Receiver, SyncSender},
+        time::Duration,
+    };
+
+    pub type Result<T> = core::result::Result<T, u64>;
+    struct Liaison {
+        role: u64,
+        cas: u64,
+        tx: SyncSender<ReceiveV1>,
+        rx: Receiver<ReceiveV1>,
+    }
+    thread_local! {
+        static FIL:OnceCell<Liaison> = const { OnceCell::new() };
+        static ETAT:Cell<[u64;8]> = const { Cell::new([0;8]) };
+    }
+    pub fn installer(role: u64, tx: SyncSender<ReceiveV1>, rx: Receiver<ReceiveV1>) {
+        installer_cas(role, tx, rx, 10)
+    }
+    pub fn installer_cas(role: u64, tx: SyncSender<ReceiveV1>, rx: Receiver<ReceiveV1>, cas: u64) {
+        FIL.with(|f| assert!(f.set(Liaison { role, tx, rx, cas }).is_ok()));
+    }
+    pub fn config(i: usize) -> u64 {
+        FIL.with(|f| {
+            let role = f.get().unwrap().role;
+            match i {
+                0 => role,
+                1 => {
+                    if role == 91 {
+                        93
+                    } else {
+                        0
+                    }
+                }
+                2 => 91,
+                3 => 8,
+                4 => 9,
+                5 | 6 => u64::from_le_bytes([7; 8]),
+                7 => 0,
+                8 => f.get().unwrap().cas,
+                16 => 16,
+                17 => 17,
+                _ => panic!(),
+            }
+        })
+    }
+    pub fn mark(i: usize, v: u64) {
+        let mut b = bilan();
+        b[i - 20] = v;
+        ETAT.set(b);
+    }
+    pub fn bilan() -> [u64; 8] {
+        ETAT.get()
+    }
+    pub fn call(_: u64, _: u64, _: u64, _: u64) -> Reply {
+        panic!()
+    }
+    pub fn value(_: Reply) -> Result<u64> {
+        panic!()
+    }
+
+    pub fn send_for(k: u64, tag: u64, b: &[u8], _: u64) -> Result<()> {
+        assert_eq!(k, 16);
+        let mut payload = [0; 128];
+        payload[..b.len()].copy_from_slice(b);
+        FIL.with(|f| {
+            f.get()
+                .unwrap()
+                .tx
+                .send(ReceiveV1 {
+                    version: 1,
+                    size: 184,
+                    timeout: 0,
+                    options: 0,
+                    reserved: 0,
+                    kind: 1,
+                    len: b.len().try_into().unwrap(),
+                    tag,
+                    handle: 0,
+                    aux: 0,
+                    payload,
+                })
+                .map_err(|_| REFUSED)
+        })
+    }
+    pub fn receive_for(k: u64, _: u64) -> Result<ReceiveV1> {
+        assert_eq!(k, 17);
+        FIL.with(|f| {
+            f.get()
+                .unwrap()
+                .rx
+                .recv_timeout(Duration::from_secs(3))
+                .map_err(|_| REFUSED)
+        })
     }
 }
